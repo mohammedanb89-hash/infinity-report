@@ -59,6 +59,26 @@ select:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 .foot{color:var(--mut);font-size:13px;border-top:1px solid var(--rule);padding-top:12px}
 @media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}.figs{border-inline-start:0;padding-inline-start:0;border-top:1px solid var(--rule);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}}
 @media(max-width:520px){.br{grid-template-columns:6.5em minmax(0,1fr) 7.5em;font-size:13px}table{font-size:13px}}
+:root{--c2:light-dark(#c98a1b,#e8b04f);--c3:light-dark(#7a5ea8,#b49be0)}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;margin-top:14px}
+.act{border:1px solid var(--rule);border-radius:6px;padding:14px 16px;background:var(--bg)}
+.act h3{font:700 17px/1.4 "Noto Naskh Arabic",serif;margin:8px 0 6px}
+.act p{margin:0 0 6px;font-size:14px}
+.act .do{color:var(--mut)}
+.ah{display:flex;gap:8px;align-items:center;font-size:12px}
+.pr{padding:1px 8px;border-radius:10px;font-weight:600}
+.p1{background:var(--bad);color:#fff}.p2{background:var(--c2);color:#fff}.p3{background:var(--tealsoft);color:var(--teal)}
+.ar{color:var(--mut)}
+.pct{color:var(--mut);font-size:12px}
+tr.tot td{font-weight:600;border-top:1px solid var(--ink)}
+.legend{display:flex;gap:16px;font-size:13px;margin-top:12px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:6px}
+.days{display:flex;direction:ltr;align-items:flex-end;gap:3px;height:220px;margin:12px 0 8px;border-bottom:1px solid var(--ink)}
+.day{flex:1;display:flex;flex-direction:column;align-items:center;height:100%}
+.stack{flex:1;width:100%;display:flex;flex-direction:column-reverse;justify-content:flex-start}
+.stack i{display:block;width:100%}
+.day span{font-size:10px;color:var(--mut);line-height:1.6}
+.srcnote{margin-top:0}
 </style>
 </head>
 <body>
@@ -114,6 +134,51 @@ select:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
   </div>
 </section>
 
+<section class="band" style="padding-top:0">
+  <div class="note srcnote">الأقسام التالية من داشبورد تشرين الثاني المعدّ سابقاً (الفروع، المصاريف، المبيعات اليومية، المخزون الراكد، والإجراءات). أرقامه أقدم بقليل من سحب اليوم: صافي المبيعات فيه 615.5 مليون والربح 214.4 مليون، مقابل 613.7 مليون و213.1 مليون في سحب «موارد» أعلاه. أسماء المندوبين والزبائن لم تُنشر هنا.</div>
+</section>
+<section class="band" style="padding-top:0">
+  <div class="sec">
+    <h2>ما يجب فعله</h2>
+    <p class="sub">ثمانية إجراءات مقترحة من مراجعة الشهر، مرتبة حسب الأولوية</p>
+    <div class="acts" id="acts"></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="sec">
+    <h2>الفروع</h2>
+    <p class="sub">المبيعات والربح والخصم والمردود لكل فرع</p>
+    <div class="scroll"><table><thead><tr><th>الفرع</th><th>إجمالي المبيعات</th><th>الخصم</th><th>المردود</th><th>صافي المبيعات</th><th>الربح</th><th>الهامش</th></tr></thead><tbody id="brRows"></tbody></table></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="sec">
+    <h2>الربح بعد المصاريف</h2>
+    <p class="sub">ربح كل مركز، ثم الإيرادات الأخرى والمصاريف، ثم صافي الربح</p>
+    <div class="scroll"><table><thead><tr><th>المركز</th><th>صافي المبيعات</th><th>الربح</th><th>إيرادات أخرى</th><th>المصاريف</th><th>صافي الربح</th><th>صافي الهامش</th></tr></thead><tbody id="pnlRows"></tbody></table></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="sec">
+    <h2>المبيعات اليومية</h2>
+    <p class="sub">صافي مبيعات كل يوم من تشرين الثاني، مقسّمة حسب الفرع</p>
+    <div class="legend" id="dLegend"></div>
+    <div class="days" id="days"></div>
+    <p class="sub" id="dNote"></p>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="sec">
+    <h2>المخزون الراكد</h2>
+    <p class="sub">قيمة المخزون بالكلفة، والجزء الذي لم يُبع منه شيء في تشرين الثاني</p>
+    <div class="bars" id="deadBars"></div>
+    <div class="scroll"><table><thead><tr><th>المجموعة</th><th>عدد المواد</th><th>قيمة المخزون</th><th>منها راكد</th><th>نسبة الراكد</th><th>كلفة مبيعات الشهر</th></tr></thead><tbody id="stockRows"></tbody></table></div>
+  </div>
+</section>
 <section class="band" style="padding-top:0">
   <div class="note" id="gap"></div>
   <p class="foot">نسخة ثابتة سُحبت من «موارد» في 7 كانون الأول 2026. لا تتحدث وحدها. المخزون بقيمته يوم السحب، لا نهاية الشهر.</p>
@@ -300,5 +365,51 @@ document.getElementById('gap').textContent =
 };
 </script>
 <script>window.renderAll(SALES, PROFIT);</script>
+<script>const MERGE={"kpis":[{"net":615483343.0,"cost":401096925.0,"profit":214386417.0,"margin_pct":34.8,"hq_profit":177770090.0,"branch_profit":36616327.0,"hq_own_profit":137926242.0,"hq_from_branches":39843848.0,"discount":103008989.0,"gross":823924314.0,"disc_pct":12.5,"returns":97533686.0,"ret_pct":11.8,"stock_value":4208492301.0,"stock_items":2412,"dead_value":2528568563.0,"dead_items":1665,"dead_pct":60.1,"below_cost_lines":61,"below_cost_loss":7074786.0,"below_cost_loss_main":1912273.0,"agent_below_cost_items":39,"services_net":16923174.0,"invoices":1094,"customers":512,"est_agent_lines":0,"est_agent_value":0.0,"agent_markup_med":60.9,"retail_over_agent_med":25.0,"hq_share_pct":82.9,"branches_goods_profit":28209560.0,"najaf_ret_pct":25.6,"dead_categories":154,"small_items":131,"small_value":7269753.0,"small_categories":22,"cer_sets":46,"cer_sets_value":22449169.0,"cer_sets_m2":2712.7,"expenses_total":56872003,"net_after_exp":159619584.0,"other_income":2105170,"net_after_exp_pct":25.9}],"branches":[{"branch":"المركز - كربلاء","net":413827877.0,"qty":37885.0,"cost":275901636.0,"transfer":0.0,"hq_profit":137926242.0,"branch_profit":0.0,"total_profit":137926242.0,"discount":64921004.0,"returns":35006652.0,"gross":518255509.0,"invoices":778,"customers":331,"margin_pct":33.3,"disc_pct":12.5,"ret_pct":6.8,"est_agent_value":0.0,"branch_goods_profit":0.0,"branch_services_profit":0.0,"below_agent_lines_pct":null,"hq_share_pct":100.0},{"branch":"فرع النجف","net":139451394.0,"qty":13894.0,"cost":86860709.0,"transfer":115034575.0,"hq_profit":28173866.0,"branch_profit":24416819.0,"total_profit":52590685.0,"discount":25464358.0,"returns":57817106.0,"gross":225759670.0,"invoices":217,"customers":124,"margin_pct":37.7,"disc_pct":11.3,"ret_pct":25.6,"est_agent_value":0.0,"branch_goods_profit":18470202.0,"branch_services_profit":5946617.0,"below_agent_lines_pct":3.2,"hq_share_pct":53.6},{"branch":"فرع بابل (الحلة)","net":62204071.0,"qty":6572.0,"cost":38334581.0,"transfer":50004563.0,"hq_profit":11669982.0,"branch_profit":12199508.0,"total_profit":23869490.0,"discount":12623627.0,"returns":4709929.0,"gross":79909135.0,"invoices":99,"customers":58,"margin_pct":38.4,"disc_pct":15.8,"ret_pct":5.9,"est_agent_value":0.0,"branch_goods_profit":9739358.0,"branch_services_profit":2460150.0,"below_agent_lines_pct":0.0,"hq_share_pct":48.9}],"pnl":[{"center":"المركز - كربلاء","profit":177770090.0,"other_income":1257136,"expenses":49179753,"net_profit":129847473.0,"exp_pct":11.9,"net_margin_pct":31.4,"net_sales":413827877.0},{"center":"فرع النجف","profit":24416819.0,"other_income":535106,"expenses":7692250,"net_profit":17259675.0,"exp_pct":5.5,"net_margin_pct":12.4,"net_sales":139451394.0},{"center":"فرع بابل (الحلة)","profit":12199508.0,"other_income":312928,"expenses":0,"net_profit":12512436.0,"exp_pct":0.0,"net_margin_pct":20.1,"net_sales":62204071.0},{"center":"المجموع","profit":214386417.0,"other_income":2105170,"expenses":56872003,"net_profit":159619584.0,"net_sales":615483342.0,"exp_pct":9.2,"net_margin_pct":25.9}],"stock_groups":[{"group":"بورسلين","items":683,"value":2189254512.0,"dead_value":1163276943.0,"dead_pct":53.1,"month_cogs":280383613.0},{"group":"صحيات","items":1230,"value":1017807554.0,"dead_value":757690859.0,"dead_pct":74.4,"month_cogs":34868093.0},{"group":"بورسلين ايراني","items":81,"value":532685187.0,"dead_value":248707857.0,"dead_pct":46.7,"month_cogs":56363415.0},{"group":"سيراميك","items":294,"value":352387772.0,"dead_value":298220844.0,"dead_pct":84.6,"month_cogs":16395516.0},{"group":"ترايش","items":103,"value":82241544.0,"dead_value":49665652.0,"dead_pct":60.4,"month_cogs":5799738.0},{"group":"مواد لاصقة","items":10,"value":21519822.0,"dead_value":366765.0,"dead_pct":1.7,"month_cogs":7164145.0},{"group":"موزائيك","items":2,"value":11897349.0,"dead_value":9941082.0,"dead_pct":83.6,"month_cogs":122406.0},{"group":"تصفية","items":9,"value":698561.0,"dead_value":698561.0,"dead_pct":100.0,"month_cogs":0.0}],"actions":[{"n":1,"priority":"عاجل","area":"تسعير الفروع","title":"الفروع نقلت خصم الـ 15% كله للزبون","finding":"من 15/11 معدل البيع اليومي بالنجف صعد من 3.4 إلى 5.4 مليون، وببابل من 1.0 إلى 2.9 مليون. خصم الزبون صعد بالنجف من 3.8% إلى 18.1% وببابل من 7.5% إلى 19.0%. سعر البيع للزبون صار أعلى من سعر الجملة بـ 0.3% بالنجف و1.8% ببابل، بعد ما جان 17.4% و18.5%.","action":"رجّعوا خصم الزبون بالفروع لمستوى ما قبل 15/11 (3.8% بالنجف و7.5% ببابل) لمن يخلص خصم الـ 15%، وحددوا سقف خصم للزبون بالنظام."},{"n":2,"priority":"عاجل","area":"المردودات","title":"مردودات النجف 25.6% من المبيعات","finding":"مردودات فرع النجف 57.8 مليون. زبونين عليهم 41.7 مليون منها.","action":"راجعوا هاي الفواتير: هل هي إلغاء وإعادة فوترة، لو بضاعة رجعت فعلاً؟ اشترطوا موافقة مدير الفرع على المردود فوق مبلغ معيّن، وحددوا مدة إرجاع."},{"n":3,"priority":"عاجل","area":"الخصومات","title":"الخصومات 12.5% من المبيعات","finding":"مجموع الخصم 103 مليون. أعلى نسبة ببابل (15.8%). المبيعات \"بدون مندوب\" بالمركز خصمها 18.8% وهامشها 10.9%.","action":"سوّوا صلاحيات خصم بالنظام حسب المستوى (موظف/مدير/إدارة)، وامنعوا البيع بدون اسم مندوب، وراقبوا الخصم أسبوعياً لكل مندوب."},{"n":4,"priority":"مهم","area":"المخزون","title":"60.1% من قيمة المخزون راكد","finding":"المخزون الكلي بالكلفة 4.21 مليار. منه 2.53 مليار (1,665 مادة) ما انباع منه ولا قطعة بتشرين الثاني (البورسلين والبورسلين الإيراني: رصيده 20 متر أو أكثر). النسبة بالسيراميك 84.6%، وبالصحيات 74.4%، وبالبورسلين 53.1%، وبالبورسلين الإيراني 46.7%.","action":"جمّدوا الشراء للمواد الراكدة، وسوّوا حملة تصفية (خصم تدريجي، عروض مع البورسلين المطلوب، بيع للمقاولين)، وانقلوا جزء منها لمعارض الفروع."},{"n":5,"priority":"متابعة","area":"التسعير","title":"39 مادة سعر تحويلها بعد خصم الفرع أقل من كلفتها","finding":"بقائمة الأسعار 39 مادة سعر تحويلها للفرع بعد الخصم أقل من كلفتها (بدون الكروهي والاكسسوارات): 22 صحيات، 6 بورسلين، 6 ترايش، 4 مواد لاصقة، 1 سيراميك. ما صار عليها بيع للفروع بخسارة بتشرين الثاني.","action":"بأي خصم للفروع، استثنوا هاي المواد أو حددوا لها خصم أقل يخلي سعر التحويل فوق الكلفة."},{"n":6,"priority":"مهم","area":"الهوامش","title":"البورسلين الإيراني وكبار الزبائن هامشهم واطي","finding":"البورسلين الإيراني 60×60 بيعه 52.3 مليون وهامشه 17.3%. أكبر زبائن المركز (معرض بشار 21.5%، مجمع فينيسيا 20.9%) هامشهم أقل من معدل الشركة (34.8%).","action":"راجعوا كلفة الاستيراد وسعر البيع للإيراني، واعملوا قائمة أسعار مشاريع بحد أدنى للهامش بدل الاتفاق على كل فاتورة."},{"n":7,"priority":"متابعة","area":"البيع تحت الكلفة","title":"61 سطر انباع بأقل من الكلفة","finding":"الخسارة 7.07 مليون: 5.16 مليون من مخزن تصفية 2، و1.91 مليون من المخازن الثانية.","action":"فعّلوا منع أو تنبيه بالنظام للبيع تحت الكلفة من غير مخزن التصفية، إلا بموافقة الإدارة."},{"n":8,"priority":"متابعة","area":"جودة البيانات","title":"بيانات تحتاج تصحيح","finding":"114 رمز بقائمة المواد مستعمل لأكثر من مادة (مثل 2130 و2189). كلفة الفرع للمادة 9114 مسجلة 1,000 للمتر وسعر جملتها بالقائمة 10,450. الزبون \"ياسر الذهب / الحلة\" اشترى من المركز بـ 19.7 مليون.","action":"وحّدوا الرموز، وصححوا سعر الجملة بالنظام، وسجّلوا البضاعة اللي تروح للفروع كمستند تحويل مو فاتورة بيع."}],"daily":[{"date":"2026-11-01","المركز - كربلاء":15459218.0,"فرع النجف":5423000.0,"فرع بابل (الحلة)":750000.0},{"date":"2026-11-02","المركز - كربلاء":19397228.0,"فرع النجف":-950120.0,"فرع بابل (الحلة)":1459600.0},{"date":"2026-11-03","المركز - كربلاء":3567988.0,"فرع النجف":1032000.0,"فرع بابل (الحلة)":5599964.0},{"date":"2026-11-04","المركز - كربلاء":14337935.0,"فرع النجف":250000.0,"فرع بابل (الحلة)":0.0},{"date":"2026-11-05","المركز - كربلاء":3616696.0,"فرع النجف":790968.0,"فرع بابل (الحلة)":1255000.0},{"date":"2026-11-06","المركز - كربلاء":1567872.0,"فرع النجف":5243440.0,"فرع بابل (الحلة)":770000.0},{"date":"2026-11-07","المركز - كربلاء":5093240.0,"فرع النجف":753209.0,"فرع بابل (الحلة)":797574.0},{"date":"2026-11-08","المركز - كربلاء":25337121.0,"فرع النجف":9060000.0,"فرع بابل (الحلة)":877540.0},{"date":"2026-11-09","المركز - كربلاء":7480708.0,"فرع النجف":747192.0,"فرع بابل (الحلة)":-19864.0},{"date":"2026-11-10","المركز - كربلاء":5228195.0,"فرع النجف":950000.0,"فرع بابل (الحلة)":309081.0},{"date":"2026-11-11","المركز - كربلاء":13079016.0,"فرع النجف":4208812.0,"فرع بابل (الحلة)":-514132.0},{"date":"2026-11-12","المركز - كربلاء":8677529.0,"فرع النجف":19525000.0,"فرع بابل (الحلة)":-532496.0},{"date":"2026-11-13","المركز - كربلاء":7553680.0,"فرع النجف":873000.0,"فرع بابل (الحلة)":3680000.0},{"date":"2026-11-14","المركز - كربلاء":11759140.0,"فرع النجف":1217000.0,"فرع بابل (الحلة)":0.0},{"date":"2026-11-15","المركز - كربلاء":30042963.0,"فرع النجف":4641694.0,"فرع بابل (الحلة)":3345000.0},{"date":"2026-11-16","المركز - كربلاء":26351039.0,"فرع النجف":2602000.0,"فرع بابل (الحلة)":2170718.0},{"date":"2026-11-17","المركز - كربلاء":14731348.0,"فرع النجف":1260000.0,"فرع بابل (الحلة)":60000.0},{"date":"2026-11-18","المركز - كربلاء":25248474.0,"فرع النجف":6104194.0,"فرع بابل (الحلة)":2025000.0},{"date":"2026-11-19","المركز - كربلاء":10314321.0,"فرع النجف":19819177.0,"فرع بابل (الحلة)":9015955.0},{"date":"2026-11-20","المركز - كربلاء":3074804.0,"فرع النجف":8650000.0,"فرع بابل (الحلة)":90000.0},{"date":"2026-11-21","المركز - كربلاء":17372591.0,"فرع النجف":7818000.0,"فرع بابل (الحلة)":4543521.0},{"date":"2026-11-22","المركز - كربلاء":11867292.0,"فرع النجف":1007500.0,"فرع بابل (الحلة)":475000.0},{"date":"2026-11-23","المركز - كربلاء":22485368.0,"فرع النجف":465000.0,"فرع بابل (الحلة)":4573000.0},{"date":"2026-11-24","المركز - كربلاء":22766806.0,"فرع النجف":4308803.0,"فرع بابل (الحلة)":430494.0},{"date":"2026-11-25","المركز - كربلاء":16649765.0,"فرع النجف":8813685.0,"فرع بابل (الحلة)":2471000.0},{"date":"2026-11-26","المركز - كربلاء":5517694.0,"فرع النجف":4476351.0,"فرع بابل (الحلة)":817116.0},{"date":"2026-11-27","المركز - كربلاء":486566.0,"فرع النجف":6115391.0,"فرع بابل (الحلة)":2392000.0},{"date":"2026-11-28","المركز - كربلاء":37646334.0,"فرع النجف":9227465.0,"فرع بابل (الحلة)":1332000.0},{"date":"2026-11-29","المركز - كربلاء":12057635.0,"فرع النجف":1341000.0,"فرع بابل (الحلة)":4222000.0},{"date":"2026-11-30","المركز - كربلاء":15059314.0,"فرع النجف":3677632.0,"فرع بابل (الحلة)":9809000.0}]};</script>
+<script>
+{
+const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const mil = (v) => (v / 1e6).toLocaleString('en-US', {maximumFractionDigits: 1}) + ' مليون';
+const num = (v) => Math.round(v).toLocaleString('en-US');
+const pc = (v) => (+v).toLocaleString('en-US', {maximumFractionDigits: 1}) + '%';
+const K = MERGE.kpis[0];
+const fg = (l, v, n) => `<div class="fig1"><div class="fl">${esc(l)}</div><div class="fv">${esc(v)}</div><div class="fn">${esc(n)}</div></div>`;
+document.getElementById("figs").insertAdjacentHTML("beforeend", fg("صافي الربح بعد المصاريف", mil(K.net_after_exp), `${pc(K.net_after_exp_pct)} من صافي المبيعات، بعد مصاريف ${mil(K.expenses_total)}`) + fg("المخزون الراكد", pc(K.dead_pct), `${mil(K.dead_value)} من مخزون ${mil(K.stock_value)} لم يُبع منه شيء`));
+
+const prCls = {'عاجل': 'p1', 'مهم': 'p2', 'متابعة': 'p3'};
+document.getElementById('acts').innerHTML = MERGE.actions.map((a) =>
+  `<div class="act"><div class="ah"><span class="pr ${prCls[a.priority] || 'p3'}">${esc(a.priority)}</span><span class="ar">${esc(a.area)}</span></div>` +
+  `<h3>${esc(a.title)}</h3><p>${esc(a.finding)}</p><p class="do"><b>الإجراء:</b> ${esc(a.action)}</p></div>`).join('');
+
+document.getElementById('brRows').innerHTML = MERGE.branches.map((b) =>
+  `<tr><td>${esc(b.branch)}</td><td class="n">${num(b.gross)}</td><td class="n">${num(b.discount)} <span class="pct">(${pc(b.disc_pct)})</span></td><td class="n${b.ret_pct > 10 ? ' bad' : ''}">${num(b.returns)} <span class="pct">(${pc(b.ret_pct)})</span></td><td class="n">${num(b.net)}</td><td class="n">${num(b.total_profit)}</td><td class="n">${pc(b.margin_pct)}</td></tr>`).join('');
+
+document.getElementById('pnlRows').innerHTML = MERGE.pnl.map((r) => {
+  const tot = r.center === 'المجموع';
+  return `<tr${tot ? ' class="tot"' : ''}><td>${esc(r.center)}</td><td class="n">${num(r.net_sales)}</td><td class="n">${num(r.profit)}</td><td class="n">${num(r.other_income)}</td><td class="n">${num(r.expenses)}</td><td class="n">${num(r.net_profit)}</td><td class="n">${pc(r.net_margin_pct)}</td></tr>`;
+}).join('');
+
+const BR = MERGE.branches.map((b) => b.branch);
+const COL = ['var(--teal)', 'var(--c2)', 'var(--c3)'];
+document.getElementById('dLegend').innerHTML = BR.map((b, i) => `<span><i style="background:${COL[i]}"></i>${esc(b)}</span>`).join('');
+const tot = (d) => BR.reduce((t, b) => t + Math.max(0, d[b] || 0), 0);
+const maxD = Math.max(...MERGE.daily.map(tot), 1);
+document.getElementById('days').innerHTML = MERGE.daily.map((d) => {
+  const day = +d.date.slice(8, 10);
+  const segs = BR.map((b, i) => { const v = Math.max(0, d[b] || 0); return v ? `<i style="height:${(v / maxD * 100).toFixed(2)}%;background:${COL[i]}"></i>` : ''; }).join('');
+  const tip = `${day} تشرين الثاني: ` + BR.map((b) => `${b} ${mil(d[b] || 0)}`).join('، ');
+  return `<div class="day" title="${esc(tip)}"><div class="stack">${segs}</div><span>${day}</span></div>`;
+}).join('');
+const best = MERGE.daily.reduce((a, d) => tot(d) > tot(a) ? d : a);
+const negs = MERGE.daily.filter((d) => BR.some((b) => (d[b] || 0) < 0)).length;
+document.getElementById('dNote').textContent = `أعلى يوم ${+best.date.slice(8, 10)} تشرين الثاني بـ ${mil(tot(best))}.` + (negs ? ` في ${negs} أيام كان صافي أحد الفروع سالباً بسبب المردودات، ولا يظهر في الرسم.` : '');
+
+document.getElementById('stockRows').innerHTML = MERGE.stock_groups.map((g) =>
+  `<tr><td>${esc(g.group)}</td><td class="n">${num(g.items)}</td><td class="n">${num(g.value)}</td><td class="n">${num(g.dead_value)}</td><td class="n${g.dead_pct >= 60 ? ' bad' : ''}">${pc(g.dead_pct)}</td><td class="n">${num(g.month_cogs)}</td></tr>`).join('');
+const sg = MERGE.stock_groups.filter((g) => g.value > 1e7).sort((a, b) => b.dead_pct - a.dead_pct);
+document.getElementById('deadBars').innerHTML = sg.map((g) =>
+  `<div class="br"><span class="bn">${esc(g.group)}</span><div class="bt"><div class="bf${g.dead_pct >= 60 ? ' bad' : ''}" style="width:${g.dead_pct}%"></div></div><span class="bv">${pc(g.dead_pct)}، ${esc(mil(g.dead_value))}</span></div>`).join('');
+}
+</script>
 </body>
 </html>
