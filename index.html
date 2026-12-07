@@ -224,7 +224,8 @@ form.addEventListener('submit', async (e) => {
   err.textContent = '';
   btn.disabled = true; btn.textContent = 'جارٍ التحقق...';
   try {
-    const txt = await open(document.getElementById('lu').value.trim().toLowerCase(), document.getElementById('lp').value.trim());
+    const norm = (v) => v.normalize('NFKC').replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660)).replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06F0)).replace(/\s+/g, '');
+    const txt = await open(norm(document.getElementById('lu').value).toLowerCase(), norm(document.getElementById('lp').value));
     if (txt == null) { err.textContent = 'اسم المستخدم أو كلمة المرور غير صحيحة.'; return; }
     const [sales, profit] = txt.split(/\r?\n@@\r?\n/);
     document.getElementById('app').hidden = false;
