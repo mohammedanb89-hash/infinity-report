@@ -42,7 +42,6 @@ h2{font:700 22px/1.3 "Noto Naskh Arabic",serif;margin:0 0 4px}
 .lbox input:focus-visible,.lbox button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 .lbox button{width:100%;margin-top:20px;min-height:44px;font:inherit;font-weight:600;font-size:16px;border:0;border-radius:4px;background:var(--teal);color:#fff;cursor:pointer}
 .lbox button:disabled{opacity:.6;cursor:wait}
-.lbox label.show{display:flex;align-items:center;gap:8px;margin:10px 0 0;cursor:pointer}.lbox label.show input{width:18px;height:18px;min-height:0}
 .lerr{color:var(--bad);font-size:14px;min-height:1.6em;margin:10px 0 0}
 .bn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(20px,3vw,40px)}
@@ -63,21 +62,7 @@ select:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 </style>
 </head>
 <body>
-<div class="login" id="login">
-  <form class="lbox" id="lform" autocomplete="on">
-    <p class="kick">انفنتي · تقرير تشرين الثاني 2026</p>
-    <h2>تسجيل الدخول</h2>
-    <p class="sub">الأرقام في هذه الصفحة مشفّرة، ولا تظهر إلا بعد الدخول.</p>
-    <label for="lu">اسم المستخدم (بالحروف الإنكليزية)</label>
-    <input id="lu" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
-    <label for="lp">كلمة المرور</label>
-    <input id="lp" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required>
-    <label class="show"><input type="checkbox" id="lshow"> إظهار كلمة المرور</label>
-    <button id="lb" type="submit">دخول</button>
-    <p class="lerr" id="lerr" role="alert"></p>
-  </form>
-</div>
-<main hidden id="app">
+<main>
 <section class="band">
   <p class="kick">انفنتي · تشرين الثاني 2026</p>
   <h1 id="title">المبيعات والربح حسب الصنف</h1>
@@ -135,7 +120,115 @@ select:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 </section>
 </main>
 <script>
-const ENC={"s":"RFWPk1PSA2R4aZwfRy78qA==","i":"NtTUbBQ6cv7sAwRGhK92KA==","n":600000,"c":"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","t":"cATLEo0ig8WMiCh/zlkEI87mmJlg5Ya0UFMo0eUydvQ="};
+const SALES=`
+0,,الاصناف,4320334865,822205896,15821501,104557397,701826998
+1,الاصناف,بورسلين,2188143791,592509301,12406614,92364167,487738520
+2,بورسلين,لوح 60x120 لامع,446605650,167656104,4569617,20619072,142467415
+2,بورسلين,بورسلين 1000*1000,99751722,110865200,2612500,30879200,77373500
+2,بورسلين,بورسلين هندي 12mm,294405749,72316152,0,1604016,70712136
+2,بورسلين,الواح 120*80,189911217,51553344,340512,5670240,45542592
+2,بورسلين,بورسلين 120X180,78380881,36084960,791597,13906080,21387283
+2,بورسلين,الواح 120*60,61819547,23426064,615514,2335680,20474870
+2,بورسلين,لوح 60*120 HIGH- GLOSSY,56657908,23446368,1130918,2673504,19641946
+2,بورسلين,بورسلين 50*50,39093000,18671625,155288,1671375,16844963
+2,بورسلين,الواح 160*80,140428488,15822080,125619,220160,15476301
+2,بورسلين,ارضيات LUTON,84531577,10908360,306929,1031040,9570391
+2,بورسلين,لوح 60*120 ULTRA HIGH GLOSSY,35480712,9427824,460577,933840,8033407
+2,بورسلين,باركيه 20*120,91239701,7811700,108000,485400,7218300
+2,بورسلين,لوح 60*120 GHR,43387060,6643296,270821,63360,6309115
+2,بورسلين,بورسلين هندي 80*80,66667524,5763840,0,152000,5611840
+2,بورسلين,لوح 60*120  DIGI MATT,7323951,6640128,420710,2661120,3558298
+2,بورسلين,لوح 60*120 SUGAR,2665729,3457440,0,0,3457440
+2,بورسلين,الواح 60120,48405636,3528000,96365,0,3431635
+2,بورسلين,PAPER MATT 60X120,43171806,3283200,0,0,3283200
+2,بورسلين,لوح 60*120 SATIN MATT CARVING,38766793,3276576,90288,279360,2906928
+2,بورسلين,بورسلين 12mm  80x80,44655050,8714240,319424,5888000,2506816
+2,بورسلين,لوح 60*120 MATT DARK CARVING,1094615,1353600,0,0,1353600
+2,بورسلين,الواح 120*120,32716444,604800,0,0,604800
+2,بورسلين,لوح 60*120 SATIN,20574303,427680,0,106560,321120
+2,بورسلين,لوح 60*120 UNIGROW,42280539,241920,0,0,241920
+2,بورسلين,3000*800,21329102,240000,0,0,240000
+2,بورسلين,الواح 2400*1200,24936037,129600,0,0,129600
+2,بورسلين,لوح 60*120  FULL- BODY,34601,36000,0,0,36000
+2,بورسلين,بورسلين هندي 60*60,110937722,0,-8064,80640,-72576
+2,بورسلين,400X400 هندي,2189066,179200,0,1103520,-924320
+1,الاصناف,بورسلين ايراني,524670870,79860200,-3283,5757880,74105603
+2,بورسلين ايراني,بورسلين ايراني 60*60,345060667,57499560,-3283,2822760,54680083
+2,بورسلين ايراني,80*80 ايراني لامع,78650627,11108480,0,2168320,8940160
+2,بورسلين ايراني,60*120 ايراني لامع,80607633,8976960,0,766800,8210160
+2,بورسلين ايراني,بورسلين ايراني نانو بوليش,1513571,1535040,0,0,1535040
+2,بورسلين ايراني,60*120 ايراني طافي,18609389,740160,0,0,740160
+1,الاصناف,صحيات,1093760386,76347000,2165965,4172800,70008235
+2,صحيات,الصيني,586636751,50044000,1457650,1465000,47121350
+2,صحيات,التركي,453007277,21713000,689315,2707800,18315885
+2,صحيات,الالماني,49265754,4450000,19000,0,4431000
+2,صحيات,مغاسل هندية,2,140000,0,0,140000
+1,الاصناف,سيراميك,350990753,28355295,214308,1327050,26813937
+2,سيراميك,سيراميك طافي,95823744,9560025,64350,901800,8593875
+2,سيراميك,شوكر 30*60,86682591,8710200,117090,0,8593110
+2,سيراميك,لامع 30*60,100697014,4320900,32868,347850,3940182
+2,سيراميك,كارفينغ 30*60,30325415,3775050,0,12600,3762450
+2,سيراميك,سيراميك 80*40,11298975,1924320,0,0,1924320
+2,سيراميك,هندي 30*30 HD 0.81m,4312786,64800,0,64800,0
+1,الاصناف,خدمات,0,19335250,184775,0,19150475
+1,الاصناف,مواد لاصقة,16475073,13657250,499500,538000,12619750
+1,الاصناف,ترايش,83217752,11953500,353623,397500,11202378
+1,الاصناف,موزائيك,11897371,188100,0,0,188100
+`;
+const PROFIT=`
+0,,الاصناف,103039437,613734477,400590754,213143723,-3755529
+1,الاصناف,بورسلين,74352642,424984662,279877437,145107225,11132306
+1,الاصناف,بورسلين ايراني,3589885,70506922,56363429,14143494,715322
+1,الاصناف,صحيات,10555042,61605227,34868093,26737134,-9283773
+1,الاصناف,سيراميك,9275549,17723337,16395514,1327823,-7353513
+1,الاصناف,خدمات,2425868,16909382,0,16909382,-2218868
+1,الاصناف,مواد لاصقة,1785674,11318408,7164142,4154266,2077408
+1,الاصناف,ترايش,1039842,10513374,5799735,4713639,1155874
+1,الاصناف,موزائيك,14935,173165,122406,50760,19715
+2,بورسلين,لوح 60x120 لامع,22541461,124180168,83790460,40389709,2064568
+2,بورسلين,بورسلين 1000*1000,13480696,66437409,46659513,19777896,-782191
+2,بورسلين,بورسلين هندي 12mm,7741507,62894591,39708347,23186245,4404383
+2,بورسلين ايراني,بورسلين ايراني 60*60,2397812,52276801,43245152,9031649,545521
+2,صحيات,الصيني,7675701,40897694,21996198,18901496,-8027306
+2,بورسلين,الواح 120*80,7088011,38759755,24408872,14350883,2406139
+2,بورسلين,بورسلين 120X180,2523270,19654662,13911734,5742928,618150
+2,بورسلين,لوح 60*120 HIGH- GLOSSY,3282565,17476981,10097457,7379524,-125147
+2,بورسلين,الواح 120*60,4287060,16800650,10539609,6261041,174770
+2,صحيات,التركي,2676716,16320157,9605515,6714642,-2653843
+2,بورسلين,بورسلين 50*50,1975723,14989752,9454990,5534762,684252
+2,بورسلين,الواح 160*80,2143932,13361086,7575368,5785718,610622
+2,بورسلين,ارضيات LUTON,1426145,8431932,4509547,3922384,831324
+2,بورسلين ايراني,80*80 ايراني لامع,636472,8303007,6457016,1845990,-130913
+2,بورسلين ايراني,60*120 ايراني لامع,465969,7741547,5424744,2316803,157067
+2,بورسلين,لوح 60*120 ULTRA HIGH GLOSSY,1099588,7361128,6223135,1137993,-420920
+2,سيراميك,شوكر 30*60,1442023,7268177,4501445,2766732,705512
+2,سيراميك,سيراميك طافي,1519625,7117824,5069041,2048783,-1303701
+2,بورسلين,باركيه 20*120,711493,6590002,4301078,2288925,229282
+2,بورسلين,لوح 60*120 GHR,1017633,5498943,4193865,1305077,-89409
+2,بورسلين,بورسلين هندي 80*80,1111415,4498156,2687999,1810157,112060
+2,صحيات,الالماني,187625,4262375,3266378,995997,1412375
+2,بورسلين,لوح 60*120  DIGI MATT,746550,3232458,2292137,940321,-391734
+2,بورسلين,الواح 60120,488450,3039550,1941876,1097675,175678
+2,بورسلين,لوح 60*120 SUGAR,525068,2932372,1709013,1223359,271252
+2,بورسلين,PAPER MATT 60X120,642330,2640870,1812706,828163,112806
+2,بورسلين,بورسلين 12mm  80x80,372916,2438744,1385710,1053034,208472
+2,بورسلين,لوح 60*120 SATIN MATT CARVING,641047,2353134,1719847,633287,-116610
+2,بورسلين ايراني,بورسلين ايراني نانو بوليش,5040,1530000,788565,741435,172080
+2,سيراميك,لامع 30*60,2575563,1388904,1801062,-412159,-1908246
+2,سيراميك,سيراميك 80*40,698659,1225661,1933521,-707860,-1868419
+2,بورسلين,لوح 60*120 MATT DARK CARVING,257937,1095663,568474,527189,127839
+2,سيراميك,كارفينغ 30*60,3039679,722771,3090445,-2367674,-2978659
+2,بورسلين ايراني,60*120 ايراني طافي,84593,655567,447951,207616,-28433
+2,بورسلين,الواح 120*120,116901,487899,356170,131730,12699
+2,بورسلين,لوح 60*120 SATIN,67147,250410,161642,88768,-10806
+2,بورسلين,3000*800,0,240000,205369,34631,0
+2,بورسلين,لوح 60*120 UNIGROW,43862,198058,149781,48277,-1526
+2,صحيات,مغاسل هندية,15000,125000,1,124999,-15000
+2,بورسلين,الواح 2400*1200,25112,104488,79668,24820,-10712
+2,بورسلين,لوح 60*120  FULL- BODY,1000,35000,20514,14486,4904
+2,بورسلين,بورسلين هندي 60*60,-8224,-72832,-45060,-27772,-9472
+2,بورسلين,400X400 هندي,2048,-926368,-542385,-383983,41632
+`;
 </script>
 <script>
 window.renderAll = (SALES, PROFIT) => {
@@ -206,55 +299,6 @@ document.getElementById('gap').textContent =
   `الفرق ${mil(sT.net_sales - pT.net_sales)}، وأغلبه من الخصم: ${mil(sT.discount)} في الأول و${mil(pT.discount)} في الثاني. هذه الصفحة تعتمد تقرير «إجمالي الربح» للربح والصافي، وتقرير الأصناف للمردود والمخزون.`;
 };
 </script>
-<script>
-{
-const USERS = ['admin'];
-const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-const form = document.getElementById('lform'), btn = document.getElementById('lb'), err = document.getElementById('lerr');
-const lp = document.getElementById('lp'), show = document.getElementById('lshow');
-show.addEventListener('change', () => { lp.type = show.checked ? 'text' : 'password'; });
-const AR = {'ض':'q','ص':'w','ث':'e','ق':'r','ف':'t','غ':'y','ع':'u','ه':'i','خ':'o','ح':'p','ش':'a','س':'s','ي':'d','ب':'f','ل':'g','ا':'h','ت':'j','ن':'k','م':'l','ئ':'z','ء':'x','ؤ':'c','ر':'v','ى':'n','ة':'m','أ':'h','إ':'h','آ':'h'};
-const norm = (v) => v.normalize('NFKC')
-  .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
-  .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06F0))
-  .replace(/[\s​-‏‪-‮⁦-⁩]/g, '');
-const latin = (v) => v.replace(/لا/g, 'b').replace(/./g, (ch) => AR[ch] || ch);
-const open = async (pass) => {
-  const enc = new TextEncoder();
-  const base = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveBits']);
-  const bits = new Uint8Array(await crypto.subtle.deriveBits({name: 'PBKDF2', hash: 'SHA-256', salt: b64(ENC.s), iterations: ENC.n}, base, 512));
-  const iv = b64(ENC.i), ct = b64(ENC.c), tag = b64(ENC.t);
-  const mk = await crypto.subtle.importKey('raw', bits.slice(32, 64), {name: 'HMAC', hash: 'SHA-256'}, false, ['verify']);
-  const msg = new Uint8Array(iv.length + ct.length); msg.set(iv); msg.set(ct, iv.length);
-  if (!(await crypto.subtle.verify('HMAC', mk, tag, msg))) return null;
-  const ek = await crypto.subtle.importKey('raw', bits.slice(0, 32), {name: 'AES-CBC'}, false, ['decrypt']);
-  return new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-CBC', iv}, ek, ct));
-};
-form.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  err.textContent = '';
-  const rawU = document.getElementById('lu').value;
-  const u = latin(norm(rawU)).toLowerCase();
-  const p = norm(lp.value);
-  if (!USERS.includes(u)) { err.textContent = `اسم المستخدم غير صحيح. الذي كُتب: «${rawU}». اكتب admin بالحروف الإنكليزية.`; return; }
-  if (!window.crypto || !crypto.subtle) { err.textContent = 'هذا المتصفح لا يدعم فتح الصفحة. افتحها في كروم أو إيدج.'; return; }
-  btn.disabled = true; btn.textContent = 'جارٍ الفتح...';
-  try {
-    let txt = await open(p);
-    if (txt == null && /[؀-ۿ]/.test(p)) txt = await open(latin(p));
-    if (txt == null) { err.textContent = `اسم المستخدم صحيح، لكن كلمة المرور غير صحيحة. كُتب فيها ${[...p].length} خانات. اضغط «إظهار كلمة المرور» وتأكد منها.`; return; }
-    const [sales, profit] = txt.split(/\r?\n@@\r?\n/);
-    document.getElementById('app').hidden = false;
-    document.getElementById('login').hidden = true;
-    window.renderAll(sales, profit);
-    lp.value = '';
-  } catch (x) {
-    err.textContent = 'حدث خطأ أثناء الفتح: ' + (x && x.message ? x.message : x);
-  } finally {
-    btn.disabled = false; btn.textContent = 'دخول';
-  }
-});
-}
-</script>
+<script>window.renderAll(SALES, PROFIT);</script>
 </body>
 </html>
