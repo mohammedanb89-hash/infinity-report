@@ -67,7 +67,7 @@ select:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
     <p class="kick">انفنتي · تقرير تشرين الثاني 2026</p>
     <h2>تسجيل الدخول</h2>
     <p class="sub">الأرقام في هذه الصفحة مشفّرة، ولا تظهر إلا بعد الدخول.</p>
-    <label for="lu">اسم المستخدم</label>
+    <label for="lu">اسم المستخدم (بالحروف الإنكليزية)</label>
     <input id="lu" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
     <label for="lp">كلمة المرور</label>
     <input id="lp" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required>
@@ -225,7 +225,11 @@ form.addEventListener('submit', async (e) => {
   btn.disabled = true; btn.textContent = 'جارٍ التحقق...';
   try {
     const norm = (v) => v.normalize('NFKC').replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660)).replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06F0)).replace(/\s+/g, '');
-    const txt = await open(norm(document.getElementById('lu').value).toLowerCase(), norm(document.getElementById('lp').value));
+    const AR = {'ض':'q','ص':'w','ث':'e','ق':'r','ف':'t','غ':'y','ع':'u','ه':'i','خ':'o','ح':'p','ش':'a','س':'s','ي':'d','ب':'f','ل':'g','ا':'h','ت':'j','ن':'k','م':'l','ئ':'z','ء':'x','ؤ':'c','ر':'v','ى':'n','ة':'m'};
+    const latin = (v) => v.replace(/لا/g, 'b').replace(/./g, (ch) => AR[ch] || ch);
+    const u = norm(document.getElementById('lu').value).toLowerCase(), pw = norm(document.getElementById('lp').value);
+    let txt = await open(u, pw);
+    if (txt == null && /[؀-ۿ]/.test(u + pw)) txt = await open(latin(u), latin(pw));
     if (txt == null) { err.textContent = 'اسم المستخدم أو كلمة المرور غير صحيحة.'; return; }
     const [sales, profit] = txt.split(/\r?\n@@\r?\n/);
     document.getElementById('app').hidden = false;
