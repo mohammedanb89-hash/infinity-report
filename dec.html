@@ -29,14 +29,25 @@ button[disabled]{opacity:.6;cursor:wait}
 const $ = id => document.getElementById(id);
 const d64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 let pack = null;
-const load = () => pack || (pack = fetch('dec.enc.json?t=' + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('net'); return r.json(); }));
+const FILE = 'dec.enc.json';
+const PAGE = location.pathname.split('/').pop() || 'dec.html';
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+async function monthBar() {
+  let L = [];
+  try { L = await fetch('months.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); } catch (e) {}
+  if (L.length < 2) return '';
+  return '<style>.monthbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px;font-size:14px}.monthbar a{padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none}.monthbar a[aria-current=page]{background:var(--brand2);border-color:var(--brand2);color:#fff;font-weight:700}@media print{.monthbar{display:none}}</style>'
+    + '<nav class="monthbar" aria-label="اختيار الشهر"><span>الشهر:</span>' + L.map(m => `<a href="${esc(m.page)}"${m.page === PAGE ? ' aria-current="page"' : ''}>${esc(m.label)}</a>`).join('') + '</nav>';
+}
+const load = () => pack || (pack = fetch(FILE + '?t=' + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('net'); return r.json(); }));
 async function open(user, pass) {
   const P = await load();
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(user + ':' + pass), 'PBKDF2', false, ['deriveKey']);
   const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: d64(P.salt), iterations: P.it, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
   const html = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: d64(P.iv) }, key, d64(P.ct)));
   try { sessionStorage.setItem('inf_auth', JSON.stringify([user, pass])); } catch (e) {}
-  document.open(); document.write(html); document.close();
+  const bar = await monthBar();
+  document.open(); document.write(bar ? html.replace('<div class="wrap">', '<div class="wrap">' + bar) : html); document.close();
 }
 $('sp').addEventListener('change', e => { $('p').type = e.target.checked ? 'text' : 'password'; });
 $('f').addEventListener('submit', async e => {
