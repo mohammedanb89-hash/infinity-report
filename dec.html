@@ -37,7 +37,7 @@ async function monthBar() {
   try { L = await fetch('months.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); } catch (e) {}
   if (L.length < 2) return '';
   return '<style>.monthbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px;font-size:14px}.monthbar a{padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none}.monthbar a[aria-current=page]{background:var(--brand2);border-color:var(--brand2);color:#fff;font-weight:700}@media print{.monthbar{display:none}}</style>'
-    + '<nav class="monthbar" aria-label="اختيار الشهر"><span>الشهر:</span>' + L.map(m => `<a href="${esc(m.page)}"${m.page === PAGE ? ' aria-current="page"' : ''}>${esc(m.label)}</a>`).join('') + '</nav>';
+    + '<nav class="monthbar" aria-label="اختيار الشهر"><span>الشهر:</span>' + L.map(m => `<a href="${esc(m.page)}?v=${Date.now()}"${m.page === PAGE ? ' aria-current="page"' : ''}>${esc(m.label)}</a>`).join('') + '</nav>';
 }
 const load = () => pack || (pack = fetch(FILE + '?t=' + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('net'); return r.json(); }));
 async function open(user, pass) {
