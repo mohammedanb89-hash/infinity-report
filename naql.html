@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>سلفة النقل – كربلاء</title>
 <meta name="robots" content="noindex,nofollow">
+<meta name="app-version" content="2026-12-10.6">
 <link rel="manifest" href="naql.webmanifest">
 <meta name="theme-color" content="#0b4f8a">
 <link rel="icon" href="naql-192.png">
@@ -41,6 +42,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <form id="lf" autocomplete="on">
     <h1>سلفة النقل · كربلاء</h1>
     <p>سجّل دخولك باسم المستخدم وكلمة المرور.</p>
+    <p style="font-size:12px">الإصدار 2026-12-10.6</p>
     <label>اسم المستخدم<input id="lu" autocomplete="username" required></label>
     <label>كلمة المرور<input id="lp" type="password" autocomplete="current-password" required></label>
     <div id="lerr" role="alert"></div>
@@ -83,6 +85,7 @@ nav a.on{color:var(--ink);border-color:var(--ink);background:var(--bg);margin-bo
   <div class="kpis" id="kpis"></div>
   <nav><a href="#entry" data-v="entry">إدخال رحلة</a><a href="#log" data-v="log">السجل والتدقيق</a><a href="#rates" data-v="rates">جدول الأجور</a><a href="#advs" data-v="advs">السلف</a><a href="#users" data-v="users" id="navUsers" hidden>المستخدمين</a></nav>
   <div id="advBanner" hidden></div>
+  <div id="upd" hidden style="margin-top:12px;padding:12px 16px;border-radius:8px;background:var(--pr);color:#fff;font-weight:600;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><span>⬆ أكو تحديث جديد للتطبيق</span><button type="button" id="updBtn" style="background:#fff;color:var(--pr);border:0;font-weight:700">تحديث الآن</button></div>
   <div id="msg" role="status">جارٍ الاتصال…</div>
 </div></header>
 
@@ -533,7 +536,11 @@ function route(){const ok=['entry','log','rates','advs'].concat(isAdmin?['users'
 addEventListener('hashchange',route);
 
 /* ---------- install as app ---------- */
-if('serviceWorker' in navigator)navigator.serviceWorker.register('naql-sw.js',{scope:'./naql'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('naql-sw.js',{scope:'./naql',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+const APPV=document.querySelector('meta[name=app-version]').content;
+async function checkUpdate(){try{const t=await (await fetch('naql.html?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/name="app-version" content="([^"]+)"/);if(m&&m[1]!==APPV)$('#upd').hidden=false}catch(e){}}
+setInterval(checkUpdate,120000);addEventListener('focus',checkUpdate);setTimeout(checkUpdate,5000);
+$('#updBtn').addEventListener('click',()=>location.reload());
 let deferredInstall=null;
 const instBtns=()=>document.querySelectorAll('.inst');
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;instBtns().forEach(b=>b.hidden=false)});
@@ -557,7 +564,7 @@ onAuthStateChanged(auth,async u=>{
     if(!p||p.role!=='entry'){$('#lerr').textContent='هذا الحساب غير مفعّل. راجع المسؤول.';await signOut(auth);return}
     myName=p.name||p.username}
   $('#login').hidden=true;
-  $('#whoName').innerHTML='الداخل: <b>'+esc(myName)+'</b> · '+(isAdmin?'مسؤول':'مدخل بيانات');
+  $('#whoName').innerHTML='الداخل: <b>'+esc(myName)+'</b> · '+(isAdmin?'مسؤول':'مدخل بيانات')+' · <span style="font-size:12px">إصدار '+esc(APPV)+'</span>';
   $('#ownerWrap').hidden=!isAdmin;$('#navUsers').hidden=!isAdmin;
   document.querySelectorAll('.adm').forEach(e=>e.hidden=!isAdmin);
   route();
