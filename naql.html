@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>سلفة النقل – كربلاء</title>
 <meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="naql.webmanifest">
+<meta name="theme-color" content="#0b4f8a">
+<link rel="icon" href="naql-192.png">
+<link rel="apple-touch-icon" href="naql-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Noto+Naskh+Arabic:wght@600;700&display=swap">
 <style>
@@ -72,7 +76,7 @@ nav a.on{color:var(--ink);border-color:var(--ink);background:var(--bg);margin-bo
 <header class="band"><div class="wrap">
   <div class="top">
     <div><h1>سلفة النقل · فرع كربلاء</h1><p>تسجيل رحلات التوصيل وتدقيقها: رقم الرحلة، المترية، وأجرة المنطقة</p>
-      <div class="who"><span id="whoName"></span><span id="ownerWrap" hidden>المدخل: <select id="ownerF"><option value="">الكل</option></select></span><button type="button" id="logout">خروج</button></div></div>
+      <div class="who"><span id="whoName"></span><span id="ownerWrap" hidden>المدخل: <select id="ownerF"><option value="">الكل</option></select></span><button type="button" id="install" hidden>⬇ تنزيل التطبيق</button><button type="button" id="logout">خروج</button></div></div>
     <div class="advbox" id="advbox"></div>
   </div>
   <div class="kpis" id="kpis"></div>
@@ -526,6 +530,12 @@ function route(){const ok=['entry','log','rates','advs'].concat(isAdmin?['users'
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v))}
 addEventListener('hashchange',route);
 
+/* ---------- install as app ---------- */
+if('serviceWorker' in navigator)navigator.serviceWorker.register('naql-sw.js',{scope:'./naql'}).catch(()=>{});
+let deferredInstall=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('#install').hidden=false});
+addEventListener('appinstalled',()=>{$('#install').hidden=true;msg('تم تنزيل التطبيق. تلگاه على سطح المكتب.')});
+$('#install').addEventListener('click',async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('#install').hidden=true});
 /* ---------- auth ---------- */
 $('#lf').addEventListener('submit',async e=>{e.preventDefault();$('#lerr').textContent='';$('#lbtn').disabled=true;
   try{await signInWithEmailAndPassword(auth,userEmail($('#lu').value),$('#lp').value);$('#lp').value=''}

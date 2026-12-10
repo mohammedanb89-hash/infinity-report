@@ -1,0 +1,18 @@
+{
+  "name": "سلفة النقل – كربلاء",
+  "short_name": "سلفة النقل",
+  "description": "تسجيل رحلات التوصيل وتدقيق سلفة النقل",
+  "lang": "ar",
+  "dir": "rtl",
+  "id": "naql",
+  "start_url": "naql.html",
+  "scope": "naql",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0b4f8a",
+  "icons": [
+    {"src": "naql-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "naql-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "naql-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
