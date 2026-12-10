@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سلفة النقل – كربلاء</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Noto+Naskh+Arabic:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#10131a;--mut:#5b6270;--line:#dfe3ea;--pan:#f3f6f9;--pr:#0b4f8a;--red:#c1121f;--ok:#1d6b3a;--amb:#8a5a00}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Noto Naskh Arabic",serif;line-height:1.15;margin:0;text-wrap:balance}
+.band{padding:clamp(18px,3vw,40px) max(4vw,14px)}
+.wrap{max-width:1240px;margin:auto}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:0 16px}
+button.pri{background:var(--pr);border-color:var(--pr);color:#fff;font-weight:600}
+button:disabled{opacity:.55;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--pr);outline-offset:2px}
+.scroll{overflow-x:auto}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#login{position:fixed;inset:0;z-index:50;background:var(--pan);display:grid;place-items:center;padding:16px}
+#login form{width:min(100%,380px);background:var(--bg);border:1px solid var(--line);border-top:5px solid var(--pr);border-radius:10px;padding:26px 22px;display:grid;gap:14px;box-shadow:0 16px 40px rgb(0 0 0/.08)}
+#login h1{font-size:28px}#login p{margin:0;color:var(--mut);font-size:14px}
+#login input{width:100%;min-height:48px;border:1px solid var(--line);border-radius:8px;padding:0 12px}
+#lerr{color:var(--red);font-weight:600;font-size:14px;min-height:1.3em}
+</style>
+<div id="login">
+  <form id="lf" autocomplete="on">
+    <h1>سلفة النقل · كربلاء</h1>
+    <p>سجّل دخولك باسم المستخدم وكلمة المرور.</p>
+    <label>اسم المستخدم<input id="lu" autocomplete="username" required></label>
+    <label>كلمة المرور<input id="lp" type="password" autocomplete="current-password" required></label>
+    <div id="lerr" role="alert"></div>
+    <button class="pri" id="lbtn">دخول</button>
+  </form>
+</div>
+
+<style>
+header{border-bottom:3px solid var(--ink)}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(28px,4vw,42px)}
+.top p{margin:4px 0 0;color:var(--mut)}
+.who{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:14px;color:var(--mut);margin-top:8px}
+.who b{color:var(--ink)}.who button{min-height:34px;padding:0 12px;font-size:14px}
+.who select{min-height:36px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:var(--bg)}
+.advbox{min-width:min(100%,340px);text-align:start}
+.advbox .no{font-weight:600;font-size:15px}.advbox .no b{font-size:22px}
+.advbox .bar{height:10px;border-radius:5px;background:var(--pan);overflow:hidden;margin:6px 0 4px}
+.advbox .bar i{display:block;height:100%;background:var(--pr)}.advbox .bar i.low{background:var(--amb)}.advbox .bar i.out{background:var(--red)}
+.advbox .row{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--mut)}.advbox .row b{color:var(--ink);font-variant-numeric:tabular-nums}
+#advBanner{margin-top:12px;padding:14px 16px;border-radius:8px;font-weight:600;font-size:17px}
+#advBanner.out{background:var(--red);color:#fff}#advBanner.low{border:2px solid var(--amb);color:var(--amb)}#advBanner.none{border:2px dashed var(--line);color:var(--mut)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0;margin-top:18px;border-top:1px solid var(--line);border-inline-start:1px solid var(--line)}
+.kpi{background:var(--bg);padding:12px 14px;border-bottom:1px solid var(--line);border-inline-end:1px solid var(--line)}
+.kpi b{display:block;font-size:clamp(20px,2.4vw,26px);font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi span{color:var(--mut);font-size:14px}
+.kpi.bad b{color:var(--red)}.kpi.warn b{color:var(--amb)}
+nav{display:flex;gap:4px;margin-top:18px;flex-wrap:wrap}
+nav a{padding:10px 16px;border-radius:8px 8px 0 0;text-decoration:none;color:var(--mut);font-weight:600;border:1px solid transparent;border-bottom:0}
+nav a.on{color:var(--ink);border-color:var(--ink);background:var(--bg);margin-bottom:-3px;border-bottom:3px solid var(--bg)}
+#msg{margin-top:10px;font-size:14px;color:var(--mut)}#msg.err{color:var(--red)}
+</style>
+<header class="band"><div class="wrap">
+  <div class="top">
+    <div><h1>سلفة النقل · فرع كربلاء</h1><p>تسجيل رحلات التوصيل وتدقيقها: رقم الرحلة، المترية، وأجرة المنطقة</p>
+      <div class="who"><span id="whoName"></span><span id="ownerWrap" hidden>المدخل: <select id="ownerF"><option value="">الكل</option></select></span><button type="button" id="logout">خروج</button></div></div>
+    <div class="advbox" id="advbox"></div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <nav><a href="#entry" data-v="entry">إدخال رحلة</a><a href="#log" data-v="log">السجل والتدقيق</a><a href="#rates" data-v="rates">جدول الأجور</a><a href="#advs" data-v="advs">السلف</a><a href="#users" data-v="users" id="navUsers" hidden>المستخدمين</a></nav>
+  <div id="advBanner" hidden></div>
+  <div id="msg" role="status">جارٍ الاتصال…</div>
+</div></header>
+
+<style>
+.view{display:none}.view.on{display:block}
+form.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px 18px}
+.f label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.f input,.f select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--bg)}
+.f small{display:block;font-size:13px;color:var(--mut);margin-top:4px;min-height:1.2em}
+.f small.bad{color:var(--red);font-weight:600}.f small.ok{color:var(--ok)}
+.trip{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;direction:ltr}
+.trip span{padding:0 10px;display:flex;align-items:center;white-space:nowrap;flex:none;background:var(--pan);color:var(--mut);font-weight:600}
+.trip input{border:0!important;border-radius:0!important;direction:ltr;text-align:left}
+.combo{position:relative}
+.combo ul{position:absolute;inset-inline:0;top:100%;z-index:5;max-height:290px;overflow:auto;margin:4px 0 0;padding:4px;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 28px rgb(0 0 0/.18)}
+.combo li{padding:10px 12px;border-radius:6px;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+.combo li.act,.combo li:hover{background:var(--pan)}.combo li small{color:var(--mut);white-space:nowrap}.combo li.none{color:var(--mut);cursor:default}
+.kind{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.kind label{display:flex;gap:8px;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:8px;font-weight:600;cursor:pointer}
+.kind label:has(input:checked){border-color:var(--pr);background:var(--pan);color:var(--pr)}
+.drivers{grid-column:1/-1;display:grid;gap:12px;justify-items:start}
+#drvs{display:grid;gap:12px;width:100%}
+fieldset.dr{border:1px solid var(--line);border-inline-start:4px solid var(--pr);border-radius:8px;padding:10px 14px 4px;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px 16px}
+fieldset.dr legend{font-weight:600;padding:0 6px;display:flex;gap:10px;align-items:center}
+fieldset.dr legend button{min-height:32px;padding:0 10px;font-size:13px;color:var(--red)}
+.rt{font-variant-numeric:tabular-nums;font-weight:600}
+.total{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;border-top:1px dashed var(--line);padding-top:14px}
+.total b{font-size:28px;font-variant-numeric:tabular-nums}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+</style>
+<main class="band"><div class="wrap">
+<section class="view" id="v-entry">
+  <h2 style="font-size:24px;margin-bottom:14px" id="formTitle">رحلة جديدة</h2>
+  <form class="grid" id="tf" autocomplete="off">
+    <div class="kind" role="radiogroup" aria-label="نوع النقل"><label><input type="radio" name="kind" value="توصيل" checked> توصيل لزبون</label><label><input type="radio" name="kind" value="داخلي"> نقل داخلي (مخزن ↔ معرض)</label></div>
+    <div class="f dl"><label for="ltype">نوع الحمولة</label><select id="ltype"><option value="">عادي (حسب جدول المناطق)</option><option>صحيات</option><option>راجع من الزبون</option></select><small>الصحيات والراجع كروة مقطوعة</small></div>
+    <div class="f"><label for="date">التاريخ</label><input id="date" type="date" required></div>
+    <div class="f in" hidden><label for="dir">اتجاه النقل</label><select id="dir"><option>من المخزن الى المعرض</option><option>من المعرض الى المخزن</option><option>أخرى</option></select></div>
+    <div class="f in" hidden><label for="item">المنقول</label><input id="item" placeholder="مثلاً: صحيات، نماذج، حديد"></div>
+    <div class="f dl"><label for="cust">اسم الزبون</label><input id="cust" required></div>
+    <div class="f dl"><label for="trip">رقم الرحلة</label><div class="trip"><span>DLV-01-</span><input id="trip" inputmode="numeric" required></div><small id="tripHint"></small></div>
+    <div class="f dl"><label for="inv">رقم الفاتورة أو المردود</label><input id="inv" required><small id="invHint"></small></div>
+    <div class="f dl"><label for="area">المنطقة</label><div class="combo"><input id="area" required role="combobox" aria-expanded="false" aria-controls="areaBox" placeholder="ابحث واختر المنطقة"><ul id="areaBox" role="listbox" hidden></ul></div><small id="zoneHint"></small></div>
+    <div class="f dl"><label class="chk" style="display:flex;gap:8px;align-items:center;min-height:44px;margin-top:22px"><input type="checkbox" id="wil" style="width:20px;min-height:20px"> داخل الولاية (+5,000)</label></div>
+    <div class="f dl"><label for="due">المبلغ الباقي على الزبون</label><input id="due" inputmode="numeric" placeholder="فارغ إذا ما أكو"><small>اللي يستلمه السائق من الزبون عند التوصيل</small></div>
+    <div class="drivers"><div id="drvs"></div><button type="button" id="addDrv">+ إضافة سائق (لحد 3)</button></div>
+    <div class="f" style="grid-column:1/-1"><label for="note">الملاحظات</label><textarea id="note" rows="3" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg);resize:vertical" placeholder="أي ملاحظة على الرحلة أو الفاتورة"></textarea></div>
+    <div class="total"><div>الحساب النهائي لكل السواق: <b id="tot">0</b></div>
+      <div class="acts"><button type="button" id="cancelEdit" hidden>إلغاء التعديل</button><button class="pri" id="save">حفظ الرحلة</button></div></div>
+  </form>
+</section>
+
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:12px}
+.tools input[type=search]{min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 12px;width:min(100%,280px);background:var(--bg)}
+.tools label{display:flex;gap:6px;align-items:center}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:start;font-weight:600;color:var(--mut);border-bottom:2px solid var(--ink);padding:8px 6px;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:top}
+td.n{text-align:left;direction:ltr;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.void td{color:var(--mut);text-decoration:line-through}
+tr.void td:last-child,tr.void td:nth-last-child(2){text-decoration:none}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;border-radius:4px;padding:1px 6px;margin:1px 0 1px 4px;white-space:nowrap;border:1px solid}
+.tag.bad{color:var(--red);border-color:var(--red)}.tag.warn{color:var(--amb);border-color:var(--amb)}.tag.ok{color:var(--ok);border-color:var(--ok)}.tag.mut{color:var(--mut);border-color:var(--line)}
+td .mini{min-height:36px;padding:0 10px;font-size:14px;margin:2px}
+.empty{padding:40px 10px;text-align:center;color:var(--mut)}
+@media(max-width:700px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}td.n{text-align:start}}
+</style>
+<section class="view" id="v-log">
+  <div class="tools">
+    <input type="search" id="q" placeholder="بحث: زبون، رحلة، فاتورة، سائق">
+    <label class="adm"><input type="checkbox" id="onlyBad"> المشاكل فقط</label>
+    <label><input type="checkbox" id="allAdv"> كل السلف</label>
+    <label for="advF">رقم السلفة</label><select id="advF" style="min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg)"><option value="">الحالية</option></select>
+  </div>
+  <div class="scroll"><table class="stack"><thead><tr><th>السلفة</th><th>المدخل</th><th>التاريخ</th><th>رقم الرحلة</th><th>الفاتورة</th><th>الزبون</th><th>المنطقة</th><th>الوسيلة</th><th>السائق</th><th>المترية</th><th>النقل</th><th>التحميل</th><th>الوزن</th><th>الحساب</th><th>التدقيق</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+  <p class="adm" style="font-size:13px;color:var(--mut)">مطابقة الرحلات مع الموارد (المترية والوزن والسائق والفاتورة) يسجّلها Claude وتظهر هنا كأختام تدقيق.</p>
+</section>
+
+<style>
+.rform{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:16px}
+.rform .f{flex:1 1 180px}
+.zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:16px 0 28px}
+.zone{border:1px solid var(--line);border-top:4px solid var(--pr);padding:14px}
+.zone h3{margin:0 0 8px;font-size:19px}
+.zone .pr{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.zone .pr span{background:var(--pan);border-radius:6px;padding:4px 10px;font-weight:600;white-space:nowrap}
+.zone p{margin:0;font-size:14px;color:var(--mut);line-height:1.8}
+.adds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px}.adds>div{border:1px solid var(--line);border-radius:8px;padding:16px}
+</style>
+<section class="view" id="v-rates">
+  <h2 style="font-size:24px">جدول أجور النقل المعتمد</h2>
+  <p style="color:var(--mut);margin:6px 0 0">الأجرة المتوقعة = سعر منطقة الزبون حسب الوسيلة، و+5,000 إذا الفاتورة داخل الولاية. الكيا لحد 3000 كغم، والتكسي لحد 5 كراتين. الكرين والتريلة بلا سعر ثابت وتُدقق يدوياً.</p>
+  <div class="zones" id="zones"></div>
+  <div class="adds">
+  <div>
+  <h2 style="font-size:20px">المناطق المضافة</h2>
+  <form class="rform adm" id="rf" autocomplete="off">
+    <div class="f"><label for="rArea">اسم المنطقة</label><input id="rArea" list="unL" required><datalist id="unL"></datalist></div>
+    <div class="f"><label for="rZone">التصنيف</label><select id="rZone" required><option>قريبة</option><option>متوسطة</option><option>بعيدة</option></select></div>
+    <button class="pri">إضافة المنطقة</button>
+  </form>
+  <div class="scroll"><table><thead><tr><th>المنطقة</th><th>التصنيف</th><th>رحلات</th><th></th></tr></thead><tbody id="rrows"></tbody></table></div>
+  <p id="unc" class="adm" style="font-size:14px;color:var(--amb)"></p>
+  </div>
+  <div>
+  <h2 style="font-size:20px">السواق</h2>
+  <form class="rform adm" id="df" autocomplete="off">
+    <div class="f"><label for="dName">اسم السائق (مثل الموارد)</label><input id="dName" required></div>
+    <button class="pri">إضافة السائق</button>
+  </form>
+  <div class="scroll"><table><thead><tr><th>السائق</th><th>رحلات</th><th></th></tr></thead><tbody id="drows"></tbody></table></div>
+  </div>
+  </div>
+</section>
+
+<section class="view" id="v-advs">
+  <h2 style="font-size:24px">السلف</h2>
+  <p style="color:var(--mut);margin:6px 0 16px">الرحلات الجديدة تنصرف من السلفة المفتوحة. فتح سلفة جديدة يغلق السابقة لنفس الشخص.</p>
+  <form class="rform" id="af" autocomplete="off">
+    <div class="f adm"><label for="afOwner">صاحب السلفة</label><select id="afOwner"></select></div>
+    <div class="f"><label for="afNo">رقم السلفة</label><input id="afNo" inputmode="numeric"></div>
+    <div class="f"><label for="afAmt">مبلغ السلفة (د.ع)</label><input id="afAmt" inputmode="numeric" required></div>
+    <button class="pri">فتح سلفة جديدة</button>
+  </form>
+  <div class="scroll"><table><thead><tr><th>السلفة</th><th>صاحبها</th><th>تاريخ الفتح</th><th>المبلغ</th><th>المصروف</th><th>الباقي</th><th>الحالة</th><th></th></tr></thead><tbody id="arows"></tbody></table></div>
+</section>
+
+<section class="view" id="v-users">
+  <h2 style="font-size:24px">المستخدمين</h2>
+  <p style="color:var(--mut);margin:6px 0 16px">كل مدخل يشوف بس سلفته ورحلاتها. كلمة المرور 6 حروف أو أرقام على الأقل، وما تنحفظ بالصفحة.</p>
+  <form class="rform" id="uf" autocomplete="off">
+    <div class="f"><label for="uName">الاسم المعروض</label><input id="uName" required placeholder="مثلاً: حيدر محمد جابر"></div>
+    <div class="f"><label for="uUser">اسم المستخدم للدخول</label><input id="uUser" required placeholder="مثلاً: حيدر"></div>
+    <div class="f"><label for="uPass">كلمة المرور</label><input id="uPass" type="password" autocomplete="new-password" required minlength="6"></div>
+    <button class="pri">إضافة مدخل</button>
+  </form>
+  <div class="scroll"><table><thead><tr><th>الاسم</th><th>اسم المستخدم</th><th>الصلاحية</th><th>رحلات</th><th></th></tr></thead><tbody id="urows"></tbody></table></div>
+</section>
+</div></main>
+
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut,createUserWithEmailAndPassword} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {initializeFirestore,collection,doc,setDoc,updateDoc,deleteDoc,onSnapshot,query,where,getDoc} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+const CFG={apiKey:"AIzaSyCGhoDQecHt9V3_dktjE1KAJZ55wg2yTxc",authDomain:"infinity-trnasportation.firebaseapp.com",projectId:"infinity-trnasportation",storageBucket:"infinity-trnasportation.firebasestorage.app",messagingSenderId:"605365977292",appId:"1:605365977292:web:69a324a04b3cd49c11c269"};
+const DOMAIN='infinity-naql.app',ADMIN_EMAIL='admin@'+DOMAIN;
+const app=initializeApp(CFG);const auth=getAuth(app);const fs=initializeFirestore(app,{ignoreUndefinedProperties:true});
+const userEmail=u=>{u=String(u||'').trim().toLowerCase();if(/^[a-z0-9._-]+$/.test(u))return u+'@'+DOMAIN;return 'u'+Array.from(new TextEncoder().encode(u)).map(b=>b.toString(16).padStart(2,'0')).join('')+'@'+DOMAIN};
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{v=String(v??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٬,\s]/g,'');return v===''||isNaN(+v)?null:+v};
+const fmt=n=>n==null?'':Number(n).toLocaleString('en-US');
+const na=s=>String(s||'').trim().replace(/^حي\s+/,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ');
+const tripCode=s=>{s=String(s||'').trim().toUpperCase().replace(/\s/g,'');s=s.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));if(/^\d+$/.test(s))return 'DLV-01-'+(+s);return s};
+const today=()=>{const d=new Date(),p=x=>String(x).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
+const DRIVERS=['توصيل 22','علي محمد','محمد شايع ماجد','حسن نواف ماجد','سجاد محمد وناس','سيف محمد وناس','مبارك حسين وناس','عبد الله عباس وناس','قاسم محمد شنان','محمد وناس راضي','حسين علي راضي','علي صفاء','جاسم المسلماوي'];
+const ZP={'قريبة':{'كيا':20000,'ستوتة':15000,'تكسي':10000},'متوسطة':{'كيا':25000,'ستوتة':20000,'تكسي':10000},'بعيدة':{'كيا':35000,'ستوتة':25000,'تكسي':15000}};
+const ZA={'قريبة':['جامعة العميد','حولي ابو مهدي المهندس','الشبانات','الجاير','عكد بليبل','شارع ميثم التمار','المركزية','النقيب','حي الحسين','الاسكان','الملحق','حي النصر','التعاون','حي الاطباء','حي السلام','المعلمين','التحدي','الموظفين','سيد اسماعيل','الانتفاضة الاولى','الانتفاضة الثانية','الانتفاضة الثالثة','الانتفاضة الرابعة','حي الحر','المعملجي','الجمعية','حي الميلاد','الرسالة','الاطارات','المروج','سيف سعد'],
+'متوسطة':['باب بغداد','حي العباس','الزهراء','احمد الوائلي','البوبيات لحد عامود 40','البارون','الكنطرة البيضة','الروضتين','فريحة','كنطرة السلام','عكد باب بغداد','حي العامل','سوق الاخير','فلكة الثورة','القادسية','جامعة اهل البيت','الحر','حي العسكري','العابد','الساهرون','الطاقة','الاساتذة','شارع الحافظ'],
+'بعيدة':['التركمان','الحوراء','الجمالية','الحسينة','الجرية','العطيشي','جامعة الزهراء','خلف مطبخ العتبة','الشريعة','الرزازة','الخيرات','الزبلية','طويريج','الرجيبة','مجمع لؤلؤة','مجمع وارث','الرشدية','عون','مطار كربلاء','الابراهيمية','مشاتل العتبة']};
+const wk=s=>String(s||'').trim().replace(/[أإآ]/g,'ا').replace(/[ىئ]/g,'ي').replace(/ؤ/g,'و').replace(/ة/g,'ه').replace(/طوريج/g,'طويريج').replace(/\s+/g,' ').split(' ').map(w=>w.replace(/^ق/,'ك').replace(/^وال/,'ال')).join(' ');
+const KEYS={};for(const z in ZA)for(const n of ZA[z])KEYS[wk(n)]=z;
+
+let me=null,myName='',isAdmin=false,canEdit=false,trips=[],rates=[],xdrv=[],advs=[],users=[],editing=null,dupOk=false,adv='',viewOwner='',unsubs=[];
+const msg=(t,err)=>{const m=$('#msg');m.textContent=t;m.className=err?'err':''};
+const nameOf=uid=>uid===me?myName:((users.find(u=>u.id===uid)||{}).name||'');
+
+/* ---------- data adapter ---------- */
+const OWNED=['trips','advs'];
+const db={collection:c=>({
+  onSnapshot:(cb,err)=>onSnapshot(OWNED.includes(c)&&!isAdmin?query(collection(fs,c),where('owner','==',me)):collection(fs,c),cb,err),
+  doc:id=>({set:d=>setDoc(doc(fs,c,id),d),update:u=>updateDoc(doc(fs,c,id),u),delete:()=>deleteDoc(doc(fs,c,id))})})};
+
+/* ---------- advances ---------- */
+const scopeOwner=()=>isAdmin?viewOwner:me;
+function curAdv(){const o=scopeOwner();if(!o)return null;return advs.filter(a=>a.status==='مفتوحة'&&a.owner===o).sort((a,b)=>b.no-a.no)[0]||null}
+function spentOf(no){return trips.filter(t=>String(t.adv)===String(no)&&t.status!=='مهملة').reduce((s,t)=>s+(t.total||0),0)}
+function renderAdv(){
+  const c=curAdv();adv=c?String(c.no):'';const bn=$('#advBanner');
+  if(!c){$('#advbox').innerHTML='<div class="no">'+(isAdmin&&!viewOwner?'اختر المدخل لعرض سلفته':'لا توجد سلفة مفتوحة')+'</div>';
+    bn.hidden=isAdmin&&!viewOwner;bn.className='none';bn.textContent='بانتظار فتح سلفة جديدة من تبويب «السلف». لا يمكن تسجيل رحلات قبلها.';}
+  else{const sp=spentOf(c.no),rem=c.amount-sp,pc=Math.min(100,c.amount?sp/c.amount*100:100);const cls=rem<=0?'out':rem<c.amount*0.1?'low':'';
+    $('#advbox').innerHTML=`<div class="no">السلفة الحالية <b>${esc(c.no)}</b> · ${esc(c.ownerName||'')} · ${esc(c.opened||'')}</div><div class="bar"><i class="${cls}" style="width:${pc.toFixed(1)}%"></i></div><div class="row"><span>المبلغ <b>${esc(fmt(c.amount))}</b></span><span>المصروف <b>${esc(fmt(sp))}</b></span><span>الباقي <b>${esc(fmt(rem))}</b></span></div>`;
+    bn.hidden=!cls;bn.className=cls;bn.textContent=rem<=0?'⛔ خلصت السلفة '+c.no+'. ما يمكن تسجيل رحلات جديدة لحد ما تنفتح سلفة جديدة.':'⚠ قاربت السلفة '+c.no+' تخلص، الباقي '+fmt(rem)+' د.ع';}
+  const vis=advs.filter(a=>!scopeOwner()||a.owner===scopeOwner());
+  const mx=vis.reduce((m,a)=>Math.max(m,a.no||0),0);$('#afNo').placeholder=mx?String(mx+1):'مثلاً 191';
+  $('#arows').innerHTML=vis.length?vis.slice().sort((a,b)=>b.no-a.no).map(a=>{const sp=spentOf(a.no);return `<tr><td class="n"><b>${esc(a.no)}</b></td><td>${esc(a.ownerName||nameOf(a.owner))}</td><td class="n">${esc(a.opened||'')}</td><td class="n">${esc(fmt(a.amount))}</td><td class="n">${esc(fmt(sp))}</td><td class="n">${esc(fmt(a.amount-sp))}</td><td><span class="tag ${a.status==='مفتوحة'?(a.amount-sp<=0?'bad':'ok'):'mut'}">${a.status==='مفتوحة'?(a.amount-sp<=0?'خلصت':'مفتوحة'):'مغلقة '+esc(a.closed||'')}</span></td><td style="white-space:nowrap">${canEdit?`<button class="mini" data-ae="${esc(a.id)}">تعديل المبلغ</button>`:''}${canEdit&&a.status==='مفتوحة'?`<button class="mini" data-ac="${esc(a.id)}">إغلاق</button>`:''}${a.prevAmount!=null?`<div style="font-size:12px;color:var(--mut)">عُدّل من ${esc(fmt(a.prevAmount))} بتاريخ ${esc(a.amountEditedAt||'')}</div>`:''}</td></tr>`}).join(''):'<tr><td colspan="8" class="empty">لا توجد سلف بعد.</td></tr>';
+}
+
+/* ---------- checks ---------- */
+const gid=t=>t.grp||t.id;
+const LIGHT=v=>v==='ستوتة'||v==='تكسي';
+function counts(){const g={};for(const t of trips){if(t.status==='مهملة'||t.kind==='داخلي'||!t.trip)continue;(g[t.trip]=g[t.trip]||new Set()).add(gid(t))}const c={};for(const k in g)c[k]=g[k].size;return {c}}
+function zoneOf(area){if(!area)return null;const k=wk(area);const c=rates.find(r=>wk(r.area)===k);return c?c.zone:(KEYS[k]||null)}
+function expected(t){const z=zoneOf(t.area);if(!z)return {z:null,p:null};const p=(ZP[z]||{})[t.veh];return {z,p:p==null?null:p+(t.wil?5000:0)}}
+function issues(t,C){
+  if(t.status==='مهملة')return [['mut','مهملة']];
+  if(!isAdmin){const o=[];if(t.kind==='داخلي')o.push(['mut','نقل داخلي']);else if(t.lt)o.push(['mut',t.lt]);o.push(t.audit?['ok','مدققة']:['mut','بانتظار التدقيق']);return o}
+  if(t.kind==='داخلي'){const o=[['mut','نقل داخلي · بلا سعر ثابت']];if(LIGHT(t.veh)&&(t.labor||0)>0)o.push(['bad','أجور تحميل على '+t.veh]);if(t.veh==='كيا'&&(t.weight||0)>3000)o.push(['bad','الوزن فوق حد الكيا']);return o}
+  const out=[];
+  if((C.c[t.trip]||0)>1)out.push(['bad','رحلة مكررة ×'+C.c[t.trip]]);
+  if(!(t.san&&!t.trip)&&!/^DLV-01-\d+$/.test(t.trip||''))out.push(['bad','الرقم لا يبدأ بـ DLV-01']);
+  if(!t.inv)out.push(['warn','بلا فاتورة']);
+  const r=t.san?{san:1}:expected(t);
+  if(r.san)out.push(['mut',(t.lt||'صحيات')+' · كروة مقطوعة']);
+  else if(!r.z)out.push(['warn','منطقة غير مصنفة']);
+  else if(r.p==null)out.push(['mut',r.z+' · '+(t.veh||'')+' بلا سعر ثابت']);
+  else if((t.fare||0)>r.p)out.push(['bad','أعلى من سعر '+r.z+' ('+fmt(r.p)+') بـ '+fmt(t.fare-r.p)]);
+  else out.push(['ok',r.z+' · ضمن السعر']);
+  if(t.veh==='كيا'&&(t.weight||0)>3000)out.push(['bad','الوزن فوق حد الكيا']);
+  if(t.veh==='تكسي'&&(t.cart||0)>5)out.push(['bad','كراتين فوق حد التكسي']);
+  const light=LIGHT(t.veh);
+  if(light&&(t.labor||0)>0)out.push(['bad','أجور تحميل على '+t.veh]);
+  if(t.san&&!light&&(t.labor||0)>0)out.push(['bad','أجور تحميل على '+(t.lt||'صحيات')]);
+  const a=t.audit||{};
+  if(a.items)for(const x of a.items)out.push([x[0]==='bad'?'bad':x[0]==='ok'?'ok':'warn',String(x[1]||'')]);
+  else if(light||t.san){}else if(a.meter==='bad')out.push(['bad','مترية مخالفة'+(a.invMeter!=null?' (الفاتورة '+fmt(a.invMeter)+')':'')]);
+  else if(a.meter==='ok')out.push(['ok','مترية مطابقة']);
+  else out.push(['warn','بانتظار تدقيق المترية']);
+  if(a.note)out.push(['mut',a.note]);
+  return out;
+}
+const isBad=list=>list.some(x=>x[0]==='bad');
+
+function scopedTrips(){const o=scopeOwner();return trips.filter(t=>!o||t.owner===o)}
+function kpis(){
+  const C=counts();const list=scopedTrips().filter(t=>!adv||String(t.adv)===adv);const act=list.filter(t=>t.status!=='مهملة');
+  let dup=0,over=0,mbad=0,pend=0,sum=0,isum=0;
+  for(const t of act){sum+=t.total||0;if(C.c[t.trip]>1)dup++;const r=t.san?{p:null}:expected(t);if(r.p!=null&&(t.fare||0)>r.p)over++;const m=(t.audit||{}).meter;if(m==='bad')mbad++;else if(!t.audit&&!LIGHT(t.veh)&&t.kind!=='داخلي'&&!t.san)pend++;if(t.kind==='داخلي')isum+=t.total||0}
+  const k=[['',act.length,'رحلة فعّالة'+(adv?' بالسلفة '+adv:'')],['',fmt(sum),'مجموع المصروف (د.ع)'],['',fmt(isum),'منها نقل داخلي (د.ع)']];
+  if(isAdmin)k.push([dup?'bad':'',dup,'رحلات بأرقام مكررة'],[over?'bad':'',over,'أجرة أعلى من المنطقة'],[mbad?'bad':'',mbad,'مترية مخالفة'],[pend?'warn':'',pend,'بانتظار تدقيق المترية']);
+  $('#kpis').innerHTML=k.map(x=>`<div class="kpi ${x[0]}"><b>${esc(x[1])}</b><span>${esc(x[2])}</span></div>`).join('');
+}
+
+function renderLog(){
+  const C=counts();const q=na($('#q').value);const only=isAdmin&&$('#onlyBad').checked;const all=$('#allAdv').checked;
+  const st=scopedTrips();const sel=$('#advF');const as=[...new Set(st.map(t=>String(t.adv||'')).filter(Boolean))].sort((a,b)=>b-a);const cur=sel.value;
+  sel.innerHTML='<option value="">الحالية</option>'+as.map(a=>`<option value="${esc(a)}">${esc(a)}</option>`).join('');sel.value=as.includes(cur)?cur:'';
+  sel.disabled=all;const fa=sel.value||adv;
+  let list=st.filter(t=>all||!fa||String(t.adv)===fa);
+  list=list.map(t=>({t,is:issues(t,C)})).filter(x=>(!only||isBad(x.is))&&(!q||na([x.t.cust,x.t.trip,x.t.inv,x.t.drv,x.t.area,x.t.item,x.t.dir,x.t.kind,x.t.ownerName].join(' ')).includes(q)));
+  list.sort((a,b)=>(b.t.date||'').localeCompare(a.t.date||'')||(b.t.at||0)-(a.t.at||0));
+  $('#rows').innerHTML=list.length?list.map(({t,is})=>`<tr class="${t.status==='مهملة'?'void':''}">
+<td class="n">${esc(t.adv)}</td><td>${esc(t.ownerName||nameOf(t.owner))}</td><td class="n">${esc(t.date)}</td><td class="n">${t.kind==='داخلي'?'<span class="tag mut">نقل داخلي</span>':esc(t.trip)}</td><td class="n">${esc(t.inv)}</td><td>${esc(t.kind==='داخلي'?t.item:t.cust)}${t.due?`<div style="font-size:12px;color:var(--amb);white-space:nowrap">باقي على الزبون ${esc(fmt(t.due))}</div>`:''}</td><td>${esc(t.kind==='داخلي'?t.dir:t.area)}</td><td>${esc(t.veh)}</td><td>${esc(t.drv)}${t.cnt>1?`<div style="font-size:12px;color:var(--mut)">سائق ${esc(t.n)} من ${esc(t.cnt)}</div>`:''}</td>
+<td class="n">${esc(fmt(t.meter))}</td><td class="n">${esc(fmt(t.fare))}</td><td class="n">${esc(fmt(t.labor))}</td><td class="n">${esc(fmt(t.weight))}</td><td class="n"><b>${esc(fmt(t.total))}</b></td>
+<td>${is.map(x=>`<span class="tag ${x[0]}">${esc(x[1])}</span>`).join('')}${t.note?`<div style="font-size:12.5px;color:var(--mut)">${esc(t.note)}</div>`:''}</td>
+<td style="white-space:nowrap">${canEdit||!t.audit?`<button class="mini" data-ed="${esc(t.id)}">تعديل</button><button class="mini" data-vo="${esc(t.id)}">${t.status==='مهملة'?'تفعيل':'إهمال'}</button>`:'<span class="tag mut">مدقّقة · مقفلة</span>'}</td></tr>`).join('')
+  :`<tr><td colspan="16" class="empty">${st.length?'لا توجد رحلات تطابق العرض الحالي':'لم تُسجَّل رحلات بعد. ابدأ من تبويب «إدخال رحلة».'}</td></tr>`;
+}
+
+function renderRates(){
+  $('#zones').innerHTML=Object.keys(ZA).map(z=>`<div class="zone"><h3>المناطق ال${esc(z)}</h3><div class="pr">${Object.entries(ZP[z]).map(([v,p])=>`<span>${esc(v)} ${esc(fmt(p))}</span>`).join('')}</div><p>${esc(ZA[z].concat(rates.filter(r=>r.zone===z).map(r=>r.area)).join('، '))}</p></div>`).join('');
+  const n={};for(const t of trips){const k=wk(t.area);n[k]=(n[k]||0)+1}
+  const list=rates.slice().sort((a,b)=>na(a.area).localeCompare(na(b.area),'ar'));
+  $('#rrows').innerHTML=list.length?list.map(r=>`<tr><td>${esc(r.area)}</td><td>${esc(r.zone)}</td><td class="n">${esc(n[wk(r.area)]||0)}</td><td>${canEdit?`<button class="mini" data-rd="${esc(r.id)}">حذف</button>`:''}</td></tr>`).join('')
+  :`<tr><td colspan="4" class="empty">لا توجد مناطق مضافة.</td></tr>`;
+  const un=[...new Set(trips.filter(t=>t.status!=='مهملة'&&t.area&&!zoneOf(t.area)).map(t=>t.area))];
+  $('#unL').innerHTML=un.map(a=>`<option value="${esc(a)}">`).join('');
+  $('#unc').textContent=un.length?'مناطق بالسجل بدون تصنيف: '+un.join('، '):'';
+}
+const allDrv=()=>[...new Set(DRIVERS.concat(xdrv.map(d=>d.name)))];
+const dopt=()=>'<option value="">اختر السائق</option>'+allDrv().map(d=>`<option>${esc(d)}</option>`).join('');
+function renderDrivers(){
+  const n={};for(const t of trips)n[t.drv]=(n[t.drv]||0)+1;
+  $('#drows').innerHTML=allDrv().map(d=>{const x=xdrv.find(y=>y.name===d);return `<tr><td>${esc(d)}${x?'':' <span class="tag mut">أساسي</span>'}</td><td class="n">${esc(n[d]||0)}</td><td>${x&&canEdit?`<button class="mini" data-dd="${esc(x.id)}">حذف</button>`:''}</td></tr>`}).join('');
+  document.querySelectorAll('.d-drv').forEach(sel=>{const v=sel.value;sel.innerHTML=dopt();if(v&&!allDrv().includes(v))sel.insertAdjacentHTML('beforeend',`<option>${esc(v)}</option>`);sel.value=v})}
+function renderUsers(){
+  if(!isAdmin)return;
+  const entries=users.filter(u=>u.role==='entry'||u.role==='disabled');
+  const n={};for(const t of trips)n[t.owner]=(n[t.owner]||0)+1;
+  $('#urows').innerHTML=entries.length?entries.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.username)}</td><td><span class="tag ${u.role==='entry'?'ok':'mut'}">${u.role==='entry'?'مدخل':'معطّل'}</span></td><td class="n">${esc(n[u.id]||0)}</td><td><button class="mini" data-ut="${esc(u.id)}">${u.role==='entry'?'تعطيل':'تفعيل'}</button></td></tr>`).join(''):'<tr><td colspan="5" class="empty">ما أكو مدخلين بعد. أضف أول مدخل من الفورم.</td></tr>';
+  const ow=$('#ownerF'),cur=ow.value;ow.innerHTML='<option value="">الكل</option>'+entries.map(u=>`<option value="${esc(u.id)}">${esc(u.name)}</option>`).join('');ow.value=entries.some(u=>u.id===cur)?cur:'';viewOwner=ow.value;
+  const ao=$('#afOwner'),ac=ao.value;ao.innerHTML=entries.filter(u=>u.role==='entry').map(u=>`<option value="${esc(u.id)}">${esc(u.name)}</option>`).join('');if(ac)ao.value=ac;if(viewOwner)ao.value=viewOwner;
+}
+function renderAll(){renderUsers();renderAdv();kpis();renderLog();renderRates();renderDrivers();hints()}
+
+/* ---------- entry form ---------- */
+const isIn=()=>document.querySelector('input[name=kind]:checked').value==='داخلي';
+function kindFields(){const i=isIn();document.querySelectorAll('#tf .dl').forEach(e=>e.hidden=i);document.querySelectorAll('#tf .in').forEach(e=>e.hidden=!i);
+  for(const id of ['cust','trip','inv','area'])$('#'+id).required=!i;$('#item').required=i;
+  {const lu=$('#ltype').value!==''&&!i;$('#trip').required=!i&&!lu;$('#trip').closest('.f').hidden=i||lu}}
+function addDriver(v){const box=$('#drvs');if(box.children.length>=3)return;v=v||{};const f=document.createElement('fieldset');f.className='dr';if(v.id)f.dataset.id=v.id;
+  f.innerHTML=`<legend><span class="lg"></span><button type="button" class="rm">حذف</button></legend>
+<div class="f"><label>السائق</label><select class="d-drv" required>${dopt()}</select><small class="d-dh"></small></div>
+<div class="f"><label>وسيلة النقل</label><select class="d-veh" required><option value="">اختر</option><option>كيا</option><option>ستوتة</option><option>تكسي</option><option>كرين</option><option>تريلة</option></select></div>
+<div class="f w-meter"><label>المترية (م²)</label><input class="d-meter" inputmode="decimal"></div>
+<div class="f"><label>أجرة النقل</label><input class="d-fare" inputmode="numeric" required><small class="d-fh"></small></div>
+<div class="f w-labor"><label>أجور التحميل</label><input class="d-labor" inputmode="numeric"></div>
+<div class="f w-weight"><label>الوزن (كغم)</label><input class="d-weight" inputmode="decimal"><small>حد الكيا 3000</small></div>
+<div class="f w-cart" hidden><label>عدد الكراتين</label><input class="d-cart" inputmode="numeric"><small>حد التكسي 5</small></div>
+<div class="f"><label>حساب السائق</label><div class="rt d-rt" style="min-height:44px;display:flex;align-items:center">0</div></div>`;
+  const g=c=>f.querySelector('.d-'+c);
+  if(v.drv&&!allDrv().includes(v.drv))g('drv').insertAdjacentHTML('beforeend',`<option>${esc(v.drv)}</option>`);
+  g('drv').value=v.drv||'';g('veh').value=v.veh||'';for(const k of ['meter','fare','labor','weight','cart'])g(k).value=v[k]??'';
+  box.append(f);hints()}
+function rowsData(){return [...$('#drvs').children].map(f=>{const g=c=>f.querySelector('.d-'+c);const veh=g('veh').value,l=LIGHT(veh),sn=$('#ltype').value!==''&&!isIn();
+  return {f,id:f.dataset.id||null,drv:g('drv').value,veh,meter:l||sn?null:num(g('meter').value),fare:num(g('fare').value),labor:l||sn?null:num(g('labor').value),weight:l||sn?null:num(g('weight').value),cart:veh==='تكسي'?num(g('cart').value):null}})}
+function hints(){kindFields();const IN=isIn();
+  const code=IN||$('#ltype').value!==''?'':tripCode($('#trip').value);const h=$('#tripHint');
+  const sameG=code&&$('#trip').value?[...new Map(trips.filter(t=>t.trip===code&&t.status!=='مهملة'&&gid(t)!==editing).map(t=>[gid(t),t])).values()]:[];
+  if(sameG.length){h.className='bad';h.textContent='⚠ الرقم مسجّل سابقاً: '+sameG.map(t=>t.date+' · '+(t.cust||'')).join(' / ')}
+  else if($('#trip').value&&!/^DLV-01-\d+$/.test(code)){h.className='bad';h.textContent='الرقم يجب أن يكون DLV-01 متبوعاً بأرقام'}
+  else{h.className=$('#trip').value?'ok':'';h.textContent=$('#trip').value&&code?code+' غير مكرر':''}
+  const inv=$('#inv').value.trim();const ih=$('#invHint');const si=inv?[...new Set(trips.filter(t=>t.inv===inv&&t.status!=='مهملة'&&gid(t)!==editing).map(t=>t.trip||t.inv))]:[];
+  ih.className=si.length?'bad':'';ih.textContent=si.length?'الفاتورة مسجّلة سابقاً: '+si.join('، '):'';
+  const z=zoneOf($('#area').value);const zh=$('#zoneHint');
+  zh.className=$('#area').value&&!z?'bad':'';zh.textContent=$('#area').value?(z?'المنطقة: '+z:'غير موجودة بالجدول، اختر الاسم من القائمة'):'';
+  const rows=rowsData();let sum=0;const seen={};
+  rows.forEach((r,i)=>{const f=r.f,l=LIGHT(r.veh);f.querySelector('.lg').textContent='السائق '+(i+1);f.querySelector('.rm').hidden=rows.length<2;
+    const SAN=$('#ltype').value!==''&&!IN;for(const k of ['meter','labor','weight'])f.querySelector('.w-'+k).hidden=l||SAN;f.querySelector('.w-cart').hidden=r.veh!=='تكسي';
+    const e=IN||SAN?{z:null,p:null}:expected({area:$('#area').value,veh:r.veh,wil:$('#wil').checked});const fh=f.querySelector('.d-fh');
+    if(e.p==null){fh.className='d-fh';fh.textContent=IN?'نقل داخلي · بلا سعر ثابت':SAN?$('#ltype').value+' · كروة مقطوعة':(e.z&&r.veh?'لا يوجد سعر ثابت لهذه الوسيلة':'')}
+    else if(r.fare!=null&&r.fare>e.p){fh.className='d-fh bad';fh.textContent='المعتمد '+fmt(e.p)+' · زيادة '+fmt(r.fare-e.p)}
+    else{fh.className='d-fh ok';fh.textContent='المعتمد '+fmt(e.p)}
+    if(r.veh==='كيا'&&r.weight>3000){fh.className='d-fh bad';fh.textContent+=' · الوزن فوق 3000'}
+    if(r.veh==='تكسي'&&r.cart>5){fh.className='d-fh bad';fh.textContent+=' · أكثر من 5 كراتين'}
+    const dh=f.querySelector('.d-dh');const rep=r.drv&&seen[r.drv];dh.className=rep?'d-dh bad':'d-dh';dh.textContent=rep?'السائق مكرر بنفس الفاتورة':'';if(r.drv)seen[r.drv]=1;
+    const rt=(r.fare||0)+(r.labor||0);sum+=rt;f.querySelector('.d-rt').textContent=fmt(rt)});
+  $('#addDrv').disabled=rows.length>=3;$('#tot').textContent=fmt(sum);
+  {const c=curAdv();$('#save').disabled=!editing&&(!c||c.amount-spentOf(c.no)<=0)}
+  $('#save').textContent=sameG.length&&dupOk?'احفظ رغم التكرار':(editing?'حفظ التعديل':'حفظ الرحلة');
+}
+
+const box=$('#areaBox');let ai=-1;
+function allAreas(){return Object.entries(ZA).flatMap(([z,l])=>l.map(n=>({n,z}))).concat(rates.map(r=>({n:r.area,z:r.zone})))}
+function openAreas(){const q=wk($('#area').value);const L=allAreas().filter(x=>!q||wk(x.n).includes(q)).slice(0,80);ai=-1;
+  box.innerHTML=L.length?L.map(x=>`<li role="option" data-n="${esc(x.n)}">${esc(x.n)}<small>${esc(x.z)}</small></li>`).join(''):'<li class="none">لا توجد منطقة بهذا الاسم</li>';box.hidden=false;$('#area').setAttribute('aria-expanded','true')}
+function closeAreas(){box.hidden=true;$('#area').setAttribute('aria-expanded','false')}
+function pickArea(n){$('#area').value=n;closeAreas();dupOk=false;hints()}
+$('#area').addEventListener('focus',openAreas);$('#area').addEventListener('input',openAreas);
+$('#area').addEventListener('blur',()=>setTimeout(closeAreas,150));
+box.addEventListener('mousedown',e=>{const li=e.target.closest('li[data-n]');if(li){e.preventDefault();pickArea(li.dataset.n)}});
+$('#area').addEventListener('keydown',e=>{const it=[...box.querySelectorAll('li[data-n]')];
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(box.hidden)openAreas();ai=(ai+(e.key==='ArrowDown'?1:-1)+it.length)%Math.max(it.length,1);it.forEach((l,i)=>l.classList.toggle('act',i===ai));it[ai]&&it[ai].scrollIntoView({block:'nearest'})}
+  else if(e.key==='Enter'&&!box.hidden){e.preventDefault();const l=it[ai>=0?ai:0];if(l)pickArea(l.dataset.n)}
+  else if(e.key==='Escape')closeAreas()});
+function resetForm(){$('#tf').reset();$('#date').value=today();editing=null;dupOk=false;$('#drvs').innerHTML='';addDriver();$('#formTitle').textContent='رحلة جديدة';$('#cancelEdit').hidden=true;hints()}
+$('#date').value=today();
+['trip','inv','area','wil','ltype'].forEach(i=>$('#'+i).addEventListener('input',()=>{dupOk=false;hints()}));
+document.querySelectorAll('input[name=kind]').forEach(r=>r.addEventListener('change',()=>{dupOk=false;hints()}));
+$('#drvs').addEventListener('input',()=>{dupOk=false;hints()});
+$('#drvs').addEventListener('click',e=>{const b=e.target.closest('.rm');if(b&&$('#drvs').children.length>1){b.closest('fieldset').remove();hints()}});
+$('#addDrv').addEventListener('click',()=>addDriver());
+$('#cancelEdit').addEventListener('click',resetForm);
+addDriver();
+
+$('#tf').addEventListener('submit',async e=>{
+  e.preventDefault();if(!me){msg('سجّل الدخول أولاً.',true);return}
+  if(!editing&&!curAdv()){msg(isAdmin&&!viewOwner?'اختر المدخل من أعلى الصفحة أولاً.':'لا توجد سلفة مفتوحة. افتح سلفة من تبويب «السلف».',true);return}
+  const IN=isIn();
+  if(!IN&&!zoneOf($('#area').value)){msg('اختر المنطقة من القائمة. إذا المنطقة جديدة، المسؤول يضيفها من تبويب جدول الأجور.',true);$('#area').focus();return}
+  const rows=rowsData();const names=rows.map(r=>r.drv);
+  if(new Set(names).size!==names.length){msg('نفس السائق مكرر بالفاتورة. اختر سائقاً مختلفاً لكل سطر.',true);return}
+  const code=IN||$('#ltype').value!==''?'':tripCode($('#trip').value);
+  const dup=!IN&&!!code&&trips.some(t=>t.trip===code&&t.status!=='مهملة'&&t.kind!=='داخلي'&&gid(t)!==editing);
+  if(dup&&!dupOk){dupOk=true;hints();msg('رقم الرحلة مكرر. اضغط «احفظ رغم التكرار» إذا كنت متأكداً.',true);return}
+  const nid=()=>'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  const grp=editing||nid();const olds=trips.filter(t=>gid(t)===grp);const first=olds[0];
+  const ca=curAdv();const owner=first?first.owner:ca.owner;const ownerName=first?(first.ownerName||''):(ca.ownerName||'');
+  const inv=IN?'':$('#inv').value.trim();const keep=new Set();
+  const docs=rows.map((r,i)=>{const id=r.id||nid();keep.add(id);const old=trips.find(t=>t.id===id);
+    return {id,grp,n:i+1,cnt:rows.length,owner,ownerName,adv:first?first.adv:String(ca.no),kind:IN?'داخلي':'توصيل',dir:IN?$('#dir').value:null,item:IN?$('#item').value.trim():null,date:$('#date').value,cust:IN?'':$('#cust').value.trim(),trip:code,inv,area:IN?'':$('#area').value.trim(),wil:IN?false:$('#wil').checked,san:IN?false:$('#ltype').value!=='',lt:IN?'':$('#ltype').value,due:IN?null:num($('#due').value),note:$('#note').value.trim(),
+      drv:r.drv,veh:r.veh,meter:r.meter,fare:r.fare,labor:r.labor,weight:r.weight,cart:r.cart,total:(r.fare||0)+(r.labor||0),
+      status:old?old.status:'فعالة',by:old?old.by:me,at:old?old.at:Date.now(),editedAt:old?Date.now():null,audit:old&&old.meter===r.meter&&old.inv===inv?(old.audit||null):null}});
+  const ao=advs.find(a=>String(a.no)===String(docs[0].adv));
+  if(ao){const oldSum=olds.filter(o=>o.status!=='مهملة').reduce((x,o)=>x+(o.total||0),0);const rem=ao.amount-spentOf(ao.no)+oldSum;const add=docs.reduce((x,d)=>x+(d.status==='مهملة'?0:d.total),0);
+    if(add>rem){msg('المبلغ ('+fmt(add)+') أكبر من الباقي بالسلفة '+ao.no+' ('+fmt(rem)+'). اطلب فتح سلفة جديدة.',true);return}}
+  $('#save').disabled=true;
+  try{for(const d of docs)await db.collection('trips').doc(d.id).set(d);
+    for(const o of olds)if(!keep.has(o.id))await db.collection('trips').doc(o.id).delete();
+    msg((editing?'عُدّلت ':'حُفظت ')+(IN?'نقلة داخلية':(code?'الرحلة '+code:'الحمولة'))+(docs.length>1?' · '+docs.length+' سواق':''));resetForm()}
+  catch(err){msg('تعذّر الحفظ: '+(err&&err.message||err),true)}
+  $('#save').disabled=false;hints();
+});
+
+$('#rows').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ed){const t0=trips.find(x=>x.id===b.dataset.ed);if(!t0)return;editing=gid(t0);dupOk=false;
+    const grp=trips.filter(x=>gid(x)===editing).sort((a,b)=>(a.n||1)-(b.n||1));const t=grp[0];
+    document.querySelector(`input[name=kind][value="${t.kind==='داخلي'?'داخلي':'توصيل'}"]`).checked=true;
+    for(const k of ['date','cust','inv','area','note','item'])$('#'+k).value=t[k]??'';if(t.dir)$('#dir').value=t.dir;$('#wil').checked=!!t.wil;$('#ltype').value=t.lt||(t.san?'صحيات':'');$('#due').value=t.due??'';
+    $('#trip').value=String(t.trip||'').replace(/^DLV-01-/,'');
+    $('#drvs').innerHTML='';grp.forEach(x=>addDriver(x));
+    $('#formTitle').textContent=t.kind==='داخلي'?'تعديل نقلة داخلية':'تعديل الرحلة '+(t.trip||t.inv||'');$('#cancelEdit').hidden=false;location.hash='entry';hints()}
+  if(b.dataset.vo){const t=trips.find(x=>x.id===b.dataset.vo);if(!t)return;
+    try{await db.collection('trips').doc(t.id).update({status:t.status==='مهملة'?'فعالة':'مهملة'})}catch(err){msg('تعذّر التغيير: '+(err&&err.message||err),true)}}
+});
+
+/* ---------- admin tables ---------- */
+$('#rf').addEventListener('submit',async e=>{
+  e.preventDefault();if(!canEdit)return;const area=$('#rArea').value.trim(),zone=$('#rZone').value;if(!area)return;
+  const ex=rates.find(r=>wk(r.area)===wk(area));const id=ex?ex.id:('r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5));
+  try{await db.collection('rates').doc(id).set({id,area,zone});$('#rf').reset();msg('أُضيفت المنطقة '+area+' ضمن المناطق ال'+zone)}catch(err){msg('تعذّر الحفظ: '+(err&&err.message||err),true)}
+});
+$('#df').addEventListener('submit',async e=>{e.preventDefault();if(!canEdit)return;const name=$('#dName').value.trim().replace(/\s+/g,' ');if(!name)return;
+  if(allDrv().some(d=>wk(d)===wk(name))){msg('السائق موجود بالقائمة: '+name,true);return}
+  const id='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  try{await db.collection('drivers').doc(id).set({id,name});$('#df').reset();msg('أُضيف السائق '+name)}catch(err){msg('تعذّر الإضافة: '+(err&&err.message||err),true)}});
+$('#drows').addEventListener('click',async e=>{const b=e.target.closest('button[data-dd]');if(!b||!canEdit)return;
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='تأكيد الحذف';return}
+  try{await db.collection('drivers').doc(b.dataset.dd).delete()}catch(err){msg('تعذّر الحذف: '+(err&&err.message||err),true)}});
+$('#rrows').addEventListener('click',async e=>{const b=e.target.closest('button[data-rd]');if(!b||!canEdit)return;
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='تأكيد الحذف';return}
+  try{await db.collection('rates').doc(b.dataset.rd).delete()}catch(err){msg('تعذّر الحذف: '+(err&&err.message||err),true)}});
+
+$('#af').addEventListener('submit',async e=>{e.preventDefault();if(!me)return;
+  const owner=isAdmin?$('#afOwner').value:me;if(!owner){msg('اختر صاحب السلفة.',true);return}
+  const ownerName=isAdmin?nameOf(owner):myName;
+  const no=num($('#afNo').value)??num($('#afNo').placeholder),amt=num($('#afAmt').value);if(!no||!amt){msg('اكتب رقم السلفة ومبلغها.',true);return}
+  if(advs.some(a=>a.no===no)){msg('السلفة '+no+' موجودة سابقاً.',true);return}
+  try{for(const a of advs.filter(a=>a.status==='مفتوحة'&&a.owner===owner))await db.collection('advs').doc(a.id).update({status:'مغلقة',closed:today()});
+    const id='a'+no;await db.collection('advs').doc(id).set({id,no,amount:amt,opened:today(),status:'مفتوحة',by:me,owner,ownerName});$('#af').reset();msg('فُتحت السلفة '+no+' بمبلغ '+fmt(amt)+' باسم '+ownerName)}
+  catch(err){msg('تعذّر فتح السلفة: '+(err&&err.message||err),true)}});
+$('#arows').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!canEdit)return;
+  if(b.dataset.ae){const tr=b.closest('tr');const a=advs.find(x=>x.id===b.dataset.ae);if(!a)return;tr.children[3].innerHTML=`<input class="ae-in" inputmode="numeric" value="${esc(a.amount)}" style="width:130px;min-height:36px;border:1px solid var(--line);border-radius:6px;padding:0 8px"> <button class="mini pri" data-as="${esc(a.id)}">حفظ</button>`;tr.querySelector('.ae-in').focus();return}
+  if(b.dataset.as){const a=advs.find(x=>x.id===b.dataset.as);if(!a)return;const v=num(b.closest('td').querySelector('.ae-in').value);if(!v){msg('اكتب مبلغاً صحيحاً.',true);return}
+    const sp=spentOf(a.no);if(v<sp){msg('المبلغ الجديد أقل من المصروف من السلفة ('+fmt(sp)+').',true);return}
+    if(v===a.amount){renderAll();return}
+    try{await db.collection('advs').doc(a.id).update({amount:v,prevAmount:a.amount,amountEditedAt:today(),amountEditedBy:me});msg('عُدّل مبلغ السلفة '+a.no+' من '+fmt(a.amount)+' إلى '+fmt(v))}catch(err){msg('تعذّر التعديل: '+(err&&err.message||err),true)}return}
+  if(!b.dataset.ac)return;
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='تأكيد الإغلاق';return}
+  try{await db.collection('advs').doc(b.dataset.ac).update({status:'مغلقة',closed:today()})}catch(err){msg('تعذّر الإغلاق: '+(err&&err.message||err),true)}});
+
+/* ---------- users (admin) ---------- */
+let sec=null;
+$('#uf').addEventListener('submit',async e=>{e.preventDefault();if(!isAdmin)return;
+  const name=$('#uName').value.trim(),username=$('#uUser').value.trim(),pw=$('#uPass').value;
+  if(pw.length<6){msg('كلمة المرور لازم 6 حروف أو أرقام على الأقل.',true);return}
+  if(username.toLowerCase()==='admin'){msg('اسم المستخدم admin محجوز للمسؤول.',true);return}
+  const btn=e.submitter;if(btn)btn.disabled=true;
+  try{sec=sec||initializeApp(CFG,'secondary');const sa=getAuth(sec);
+    const cred=await createUserWithEmailAndPassword(sa,userEmail(username),pw);const uid=cred.user.uid;await signOut(sa);
+    await setDoc(doc(fs,'users',uid),{name,username,role:'entry',created:today()});
+    $('#uf').reset();msg('أُضيف المدخل '+name+'. يدخل باسم المستخدم «'+username+'».')}
+  catch(err){const c=String(err&&err.code||'');msg(c.includes('email-already-in-use')?'اسم المستخدم مستخدم سابقاً.':'تعذّرت الإضافة: '+(err&&err.message||err),true)}
+  if(btn)btn.disabled=false});
+$('#urows').addEventListener('click',async e=>{const b=e.target.closest('button[data-ut]');if(!b||!isAdmin)return;const u=users.find(x=>x.id===b.dataset.ut);if(!u)return;
+  try{await updateDoc(doc(fs,'users',u.id),{role:u.role==='entry'?'disabled':'entry'})}catch(err){msg('تعذّر التغيير: '+(err&&err.message||err),true)}});
+$('#ownerF').addEventListener('input',()=>{viewOwner=$('#ownerF').value;if(viewOwner)$('#afOwner').value=viewOwner;renderAll()});
+
+['q','onlyBad','allAdv','advF'].forEach(i=>$('#'+i).addEventListener('input',renderLog));
+function route(){const ok=['entry','log','rates','advs'].concat(isAdmin?['users']:[]);const v=ok.includes(location.hash.slice(1))?location.hash.slice(1):'entry';
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v))}
+addEventListener('hashchange',route);
+
+/* ---------- auth ---------- */
+$('#lf').addEventListener('submit',async e=>{e.preventDefault();$('#lerr').textContent='';$('#lbtn').disabled=true;
+  try{await signInWithEmailAndPassword(auth,userEmail($('#lu').value),$('#lp').value);$('#lp').value=''}
+  catch(err){$('#lerr').textContent='اسم المستخدم أو كلمة المرور غير صحيحة.'}
+  $('#lbtn').disabled=false});
+$('#logout').addEventListener('click',()=>signOut(auth));
+
+function stopAll(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];trips=[];advs=[];rates=[];xdrv=[];users=[]}
+function listen(c,set,label){unsubs.push(db.collection(c).onSnapshot(s=>{set(s.docs.map(d=>Object.assign({id:d.id},d.data())));renderAll()},err=>msg('تعذّر تحميل '+label+': '+(err&&err.message||err),true)))}
+onAuthStateChanged(auth,async u=>{
+  stopAll();
+  if(!u){me=null;isAdmin=false;canEdit=false;$('#login').hidden=false;try{delete window.naqlAdmin}catch(e){};return}
+  me=u.uid;isAdmin=u.email===ADMIN_EMAIL;canEdit=isAdmin;
+  if(isAdmin)myName='المسؤول';
+  else{let p=null;try{const s=await getDoc(doc(fs,'users',me));p=s.exists()?s.data():null}catch(e){}
+    if(!p||p.role!=='entry'){$('#lerr').textContent='هذا الحساب غير مفعّل. راجع المسؤول.';await signOut(auth);return}
+    myName=p.name||p.username}
+  $('#login').hidden=true;
+  $('#whoName').innerHTML='الداخل: <b>'+esc(myName)+'</b> · '+(isAdmin?'مسؤول':'مدخل بيانات');
+  $('#ownerWrap').hidden=!isAdmin;$('#navUsers').hidden=!isAdmin;
+  document.querySelectorAll('.adm').forEach(e=>e.hidden=!isAdmin);
+  route();
+  listen('trips',v=>trips=v,'الرحلات');listen('advs',v=>advs=v,'السلف');listen('rates',v=>rates=v,'المناطق');listen('drivers',v=>xdrv=v,'السواق');
+  if(isAdmin){unsubs.push(onSnapshot(collection(fs,'users'),s=>{users=s.docs.map(d=>Object.assign({id:d.id},d.data()));renderAll()}));
+    window.naqlAdmin={trips:()=>trips.map(t=>({...t})),advs:()=>advs.map(a=>({...a})),setAudit:(id,audit)=>updateDoc(doc(fs,'trips',id),{audit}),
+      putMaterial:(id,d)=>setDoc(doc(fs,'materials',id),d),getMaterials:async()=>{const {getDocs}=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');return (await getDocs(collection(fs,'materials'))).docs.map(d=>({id:d.id,...d.data()}))}}}
+  msg('متصل');renderAll();
+});
+</script>
+</body>
+</html>
