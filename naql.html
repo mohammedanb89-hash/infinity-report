@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>سلفة النقل – كربلاء</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="app-version" content="2026-12-10.10">
+<meta name="app-version" content="2026-12-10.11">
 <link rel="manifest" href="naql.webmanifest">
 <meta name="theme-color" content="#0b4f8a">
 <link rel="icon" href="naql-192.png">
@@ -42,7 +42,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <form id="lf" autocomplete="on">
     <h1>سلفة النقل · كربلاء</h1>
     <p>سجّل دخولك باسم المستخدم وكلمة المرور.</p>
-    <p style="font-size:12px">الإصدار 2026-12-10.10</p>
+    <p style="font-size:12px">الإصدار 2026-12-10.11</p>
     <label>اسم المستخدم<input id="lu" autocomplete="username" required></label>
     <label>كلمة المرور<input id="lp" type="password" autocomplete="current-password" required></label>
     <div id="lerr" role="alert"></div>
@@ -395,6 +395,7 @@ let alertsOpen=true,lastAlerts=-1;
 function renderAlerts(){const el=$('#alerts');if(!isAdmin){el.hidden=true;document.title='سلفة النقل – كربلاء';return}
   const C=counts();const st=scopedTrips().filter(t=>t.status!=='مهملة');const items=[];const sI=new Set(),sT=new Set();
   for(const t of st){
+    if(t.approved)continue;
     if(t.inv&&(C.ci[t.inv]||0)>1&&!sI.has(t.inv)){sI.add(t.inv);items.push({p:0,q:t.inv,txt:'فاتورة '+t.inv+' مسجّلة '+C.ci[t.inv]+' مرات',sub:[t.cust,t.ownerName,'سلفة '+t.adv].filter(Boolean).join(' · ')})}
     if(t.trip&&(C.c[t.trip]||0)>1&&!sT.has(t.trip)){sT.add(t.trip);items.push({p:0,q:t.trip,txt:'رحلة '+t.trip+' مكررة ×'+C.c[t.trip],sub:[t.cust,t.ownerName,'سلفة '+t.adv].filter(Boolean).join(' · ')})}
     for(const x of issues(t,C))if(x[0]==='bad'&&!/مكرر|بأكثر من إدخال/.test(x[1]))items.push({p:1,q:t.inv||t.trip||t.cust,txt:x[1],sub:[t.trip||(t.inv?'فاتورة '+t.inv:''),t.cust,t.drv,t.ownerName,'سلفة '+t.adv].filter(Boolean).join(' · ')});
