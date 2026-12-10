@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>سلفة النقل – كربلاء</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="app-version" content="2026-12-10.8">
+<meta name="app-version" content="2026-12-10.9">
 <link rel="manifest" href="naql.webmanifest">
 <meta name="theme-color" content="#0b4f8a">
 <link rel="icon" href="naql-192.png">
@@ -42,7 +42,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <form id="lf" autocomplete="on">
     <h1>سلفة النقل · كربلاء</h1>
     <p>سجّل دخولك باسم المستخدم وكلمة المرور.</p>
-    <p style="font-size:12px">الإصدار 2026-12-10.8</p>
+    <p style="font-size:12px">الإصدار 2026-12-10.9</p>
     <label>اسم المستخدم<input id="lu" autocomplete="username" required></label>
     <label>كلمة المرور<input id="lp" type="password" autocomplete="current-password" required></label>
     <div id="lerr" role="alert"></div>
@@ -85,6 +85,17 @@ nav a.on{color:var(--ink);border-color:var(--ink);background:var(--bg);margin-bo
   <div class="kpis" id="kpis"></div>
   <nav><a href="#entry" data-v="entry">إدخال رحلة</a><a href="#log" data-v="log">السجل والتدقيق</a><a href="#rates" data-v="rates">جدول الأجور</a><a href="#advs" data-v="advs">السلف</a><a href="#users" data-v="users" id="navUsers" hidden>المستخدمين</a></nav>
   <div id="advBanner" hidden></div>
+  <style>
+  #alerts{margin-top:14px;border:2px solid var(--red);border-radius:10px;overflow:hidden}
+  #alerts .ah{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--red);color:#fff;padding:10px 14px;font-weight:700;font-size:17px}
+  #alerts .ah button{min-height:34px;background:#fff;color:var(--red);border:0;font-weight:700;font-size:14px}
+  #alerts ul{list-style:none;margin:0;padding:0;max-height:320px;overflow:auto}
+  #alerts li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 14px;border-top:1px solid var(--line)}
+  #alerts li b{color:var(--red)}#alerts li small{display:block;color:var(--mut);font-size:13px}
+  #alerts li button{min-height:34px;font-size:14px;flex:none}
+  #alerts.ok{border-color:var(--ok)}#alerts.ok .ah{background:var(--ok)}
+  </style>
+  <div id="alerts" hidden></div>
   <div id="upd" hidden style="margin-top:12px;padding:12px 16px;border-radius:8px;background:var(--pr);color:#fff;font-weight:600;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><span>⬆ أكو تحديث جديد للتطبيق</span><button type="button" id="updBtn" style="background:#fff;color:var(--pr);border:0;font-weight:700">تحديث الآن</button></div>
   <div id="msg" role="status">جارٍ الاتصال…</div>
 </div></header>
@@ -364,7 +375,24 @@ function renderUsers(){
   const ow=$('#ownerF'),cur=ow.value;ow.innerHTML='<option value="">الكل</option>'+entries.map(u=>`<option value="${esc(u.id)}">${esc(u.name)}</option>`).join('');ow.value=entries.some(u=>u.id===cur)?cur:'';viewOwner=ow.value;
   const ao=$('#afOwner'),ac=ao.value;ao.innerHTML=entries.filter(u=>u.role==='entry').map(u=>`<option value="${esc(u.id)}">${esc(u.name)}</option>`).join('');if(ac)ao.value=ac;if(viewOwner)ao.value=viewOwner;
 }
-function renderAll(){renderUsers();renderAdv();kpis();renderLog();renderRates();renderDrivers();hints()}
+let alertsOpen=true,lastAlerts=-1;
+function renderAlerts(){const el=$('#alerts');if(!isAdmin){el.hidden=true;document.title='سلفة النقل – كربلاء';return}
+  const C=counts();const st=scopedTrips().filter(t=>t.status!=='مهملة');const items=[];const sI=new Set(),sT=new Set();
+  for(const t of st){
+    if(t.inv&&(C.ci[t.inv]||0)>1&&!sI.has(t.inv)){sI.add(t.inv);items.push({p:0,q:t.inv,txt:'فاتورة '+t.inv+' مسجّلة '+C.ci[t.inv]+' مرات',sub:[t.cust,t.ownerName,'سلفة '+t.adv].filter(Boolean).join(' · ')})}
+    if(t.trip&&(C.c[t.trip]||0)>1&&!sT.has(t.trip)){sT.add(t.trip);items.push({p:0,q:t.trip,txt:'رحلة '+t.trip+' مكررة ×'+C.c[t.trip],sub:[t.cust,t.ownerName,'سلفة '+t.adv].filter(Boolean).join(' · ')})}
+    for(const x of issues(t,C))if(x[0]==='bad'&&!/مكرر|بأكثر من إدخال/.test(x[1]))items.push({p:1,q:t.inv||t.trip||t.cust,txt:x[1],sub:[t.trip||(t.inv?'فاتورة '+t.inv:''),t.cust,t.drv,t.ownerName,'سلفة '+t.adv].filter(Boolean).join(' · ')});
+  }
+  items.sort((a,b)=>a.p-b.p);
+  document.title=(items.length?'('+items.length+') ':'')+'سلفة النقل – كربلاء';
+  if(items.length>lastAlerts&&lastAlerts>=0)alertsOpen=true;lastAlerts=items.length;
+  el.hidden=false;el.className=items.length?'':'ok';
+  el.innerHTML=`<div class="ah"><span>${items.length?'⚠ تنبيهات تحتاج انتباهك ('+items.length+')':'✓ ماكو تنبيهات: لا فواتير مكررة ولا أجور مخالفة'}</span>${items.length?`<button type="button" id="alT">${alertsOpen?'إخفاء':'عرض'}</button>`:''}</div>`+
+    (items.length&&alertsOpen?'<ul>'+items.map(i=>`<li><div><b>${esc(i.txt)}</b><small>${esc(i.sub)}</small></div><button type="button" data-aq="${esc(i.q)}">عرض بالسجل</button></li>`).join('')+'</ul>':'');
+}
+$('#alerts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='alT'){alertsOpen=!alertsOpen;renderAlerts();return}
+  if(b.dataset.aq!=null){$('#q').value=b.dataset.aq;$('#allAdv').checked=true;$('#onlyBad').checked=false;location.hash='log';renderLog();$('#v-log').scrollIntoView({behavior:'smooth'})}});
+function renderAll(){renderUsers();renderAdv();kpis();renderAlerts();renderLog();renderRates();renderDrivers();hints()}
 
 /* ---------- entry form ---------- */
 const isIn=()=>document.querySelector('input[name=kind]:checked').value==='داخلي';
