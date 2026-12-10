@@ -45,6 +45,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <label>كلمة المرور<input id="lp" type="password" autocomplete="current-password" required></label>
     <div id="lerr" role="alert"></div>
     <button class="pri" id="lbtn">دخول</button>
+    <button type="button" class="inst" hidden>⬇ تنزيل التطبيق على سطح المكتب</button>
   </form>
 </div>
 
@@ -76,7 +77,7 @@ nav a.on{color:var(--ink);border-color:var(--ink);background:var(--bg);margin-bo
 <header class="band"><div class="wrap">
   <div class="top">
     <div><h1>سلفة النقل · فرع كربلاء</h1><p>تسجيل رحلات التوصيل وتدقيقها: رقم الرحلة، المترية، وأجرة المنطقة</p>
-      <div class="who"><span id="whoName"></span><span id="ownerWrap" hidden>المدخل: <select id="ownerF"><option value="">الكل</option></select></span><button type="button" id="install" hidden>⬇ تنزيل التطبيق</button><button type="button" id="logout">خروج</button></div></div>
+      <div class="who"><span id="whoName"></span><span id="ownerWrap" hidden>المدخل: <select id="ownerF"><option value="">الكل</option></select></span><button type="button" class="inst" hidden>⬇ تنزيل التطبيق</button><button type="button" id="logout">خروج</button></div></div>
     <div class="advbox" id="advbox"></div>
   </div>
   <div class="kpis" id="kpis"></div>
@@ -533,9 +534,10 @@ addEventListener('hashchange',route);
 /* ---------- install as app ---------- */
 if('serviceWorker' in navigator)navigator.serviceWorker.register('naql-sw.js',{scope:'./naql'}).catch(()=>{});
 let deferredInstall=null;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('#install').hidden=false});
-addEventListener('appinstalled',()=>{$('#install').hidden=true;msg('تم تنزيل التطبيق. تلگاه على سطح المكتب.')});
-$('#install').addEventListener('click',async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('#install').hidden=true});
+const instBtns=()=>document.querySelectorAll('.inst');
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;instBtns().forEach(b=>b.hidden=false)});
+addEventListener('appinstalled',()=>{instBtns().forEach(b=>b.hidden=true);msg('تم تنزيل التطبيق. تلگاه على سطح المكتب.')});
+instBtns().forEach(b=>b.addEventListener('click',async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;instBtns().forEach(x=>x.hidden=true)}));
 /* ---------- auth ---------- */
 $('#lf').addEventListener('submit',async e=>{e.preventDefault();$('#lerr').textContent='';$('#lbtn').disabled=true;
   try{await signInWithEmailAndPassword(auth,userEmail($('#lu').value),$('#lp').value);$('#lp').value=''}
