@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>سلفة النقل – كربلاء</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="app-version" content="2026-12-12.2">
+<meta name="app-version" content="2026-12-12.3">
 <link rel="manifest" href="naql.webmanifest">
 <meta name="theme-color" content="#0b4f8a">
 <link rel="icon" href="naql-192.png">
@@ -42,7 +42,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <form id="lf" autocomplete="on">
     <h1>سلفة النقل · كربلاء</h1>
     <p>سجّل دخولك باسم المستخدم وكلمة المرور.</p>
-    <p style="font-size:12px">الإصدار 2026-12-12.2</p>
+    <p style="font-size:12px">الإصدار 2026-12-12.3</p>
     <label>اسم المستخدم<input id="lu" autocomplete="username" required></label>
     <label>كلمة المرور<input id="lp" type="password" autocomplete="current-password" required></label>
     <div id="lerr" role="alert"></div>
@@ -202,14 +202,14 @@ td .mini{min-height:36px;padding:0 10px;font-size:14px;margin:2px}
 </style>
 <section class="view" id="v-rates">
   <h2 style="font-size:24px">جدول أجور النقل المعتمد</h2>
-  <p style="color:var(--mut);margin:6px 0 0">الأجرة المتوقعة = سعر منطقة الزبون حسب الوسيلة، و+5,000 إذا الفاتورة داخل الولاية. الكرين والتريلة بلا سعر ثابت وتُدقق يدوياً.</p>
+  <p style="color:var(--mut);margin:6px 0 0">الأجرة المتوقعة = سعر منطقة الزبون حسب الوسيلة، و+5,000 إذا الفاتورة داخل الولاية. نقليات المحافظات كروتها مفتوحة. الكرين والتريلة بلا سعر ثابت وتُدقق يدوياً.</p>
   <div class="zones" id="zones"></div>
   <div class="adds">
   <div>
   <h2 style="font-size:20px">المناطق المضافة</h2>
   <form class="rform" id="rf" autocomplete="off">
     <div class="f"><label for="rArea">اسم المنطقة</label><input id="rArea" list="unL" required><datalist id="unL"></datalist></div>
-    <div class="f"><label for="rZone">التصنيف</label><select id="rZone" required><option>قريبة</option><option>متوسطة</option><option>بعيدة</option></select></div>
+    <div class="f"><label for="rZone">التصنيف</label><select id="rZone" required><option>قريبة</option><option>متوسطة</option><option>بعيدة</option><option value="محافظات">محافظات (كروة مفتوحة)</option></select></div>
     <button class="pri" id="rfBtn">إضافة المنطقة</button>
   </form>
   <div class="scroll"><table><thead><tr><th>المنطقة</th><th>التصنيف</th><th>الحالة</th><th>رحلات</th><th></th></tr></thead><tbody id="rrows"></tbody></table></div>
@@ -269,10 +269,12 @@ const na=s=>String(s||'').trim().replace(/^حي\s+/,'').replace(/[أإآ]/g,'ا'
 const tripCode=s=>{s=String(s||'').trim().toUpperCase().replace(/\s/g,'');s=s.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));if(/^\d+$/.test(s))return 'DLV-01-'+(+s);return s};
 const today=()=>{const d=new Date(),p=x=>String(x).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
 const DRIVERS=['توصيل 22','علي محمد','محمد شايع ماجد','حسن نواف ماجد','سجاد محمد وناس','سيف محمد وناس','مبارك حسين وناس','عبد الله عباس وناس','قاسم محمد شنان','محمد وناس راضي','حسين علي راضي','علي صفاء','جاسم المسلماوي'];
-const ZP={'قريبة':{'كيا':20000,'ستوتة':15000,'تكسي':10000},'متوسطة':{'كيا':25000,'ستوتة':20000,'تكسي':10000},'بعيدة':{'كيا':35000,'ستوتة':25000,'تكسي':15000}};
+const ZP={'قريبة':{'كيا':20000,'ستوتة':15000,'تكسي':10000},'متوسطة':{'كيا':25000,'ستوتة':20000,'تكسي':10000},'بعيدة':{'كيا':35000,'ستوتة':25000,'تكسي':15000},'محافظات':{}};
+const OPENZ='محافظات';
 const ZA={'قريبة':['جامعة العميد','حولي ابو مهدي المهندس','الشبانات','الجاير','عكد بليبل','شارع ميثم التمار','المركزية','النقيب','حي الحسين','الاسكان','الملحق','حي النصر','التعاون','حي الاطباء','حي السلام','المعلمين','التحدي','الموظفين','سيد اسماعيل','الانتفاضة الاولى','الانتفاضة الثانية','الانتفاضة الثالثة','الانتفاضة الرابعة','حي الحر','المعملجي','الجمعية','حي الميلاد','الرسالة','الاطارات','المروج','سيف سعد'],
 'متوسطة':['باب بغداد','حي العباس','الزهراء','احمد الوائلي','البوبيات لحد عامود 40','البارون','الكنطرة البيضة','الروضتين','فريحة','كنطرة السلام','عكد باب بغداد','حي العامل','سوق الاخير','فلكة الثورة','القادسية','جامعة اهل البيت','الحر','حي العسكري','العابد','الساهرون','الطاقة','الاساتذة','شارع الحافظ'],
-'بعيدة':['التركمان','الحوراء','الجمالية','الحسينة','الجرية','العطيشي','جامعة الزهراء','خلف مطبخ العتبة','الشريعة','الرزازة','الخيرات','الزبلية','طويريج','الرجيبة','مجمع لؤلؤة','مجمع وارث','الرشدية','عون','مطار كربلاء','الابراهيمية','مشاتل العتبة']};
+'بعيدة':['التركمان','الحوراء','الجمالية','الحسينة','الجرية','العطيشي','جامعة الزهراء','خلف مطبخ العتبة','الشريعة','الرزازة','الخيرات','الزبلية','طويريج','الرجيبة','مجمع لؤلؤة','مجمع وارث','الرشدية','عون','مطار كربلاء','الابراهيمية','مشاتل العتبة'],
+'محافظات':['بغداد','بابل','الناصرية','الديوانية','النجف','السماوة']};
 const wk=s=>String(s||'').trim().replace(/[أإآ]/g,'ا').replace(/[ىئ]/g,'ي').replace(/ؤ/g,'و').replace(/ة/g,'ه').replace(/طوريج/g,'طويريج').replace(/\s+/g,' ').split(' ').map(w=>w.replace(/^ق/,'ك').replace(/^وال/,'ال')).join(' ');
 const KEYS={};for(const z in ZA)for(const n of ZA[z])KEYS[wk(n)]=z;
 
@@ -324,6 +326,7 @@ function issues(t,C){
   const r=t.san?{san:1}:expected(t);
   if(r.san)out.push(['mut',(t.lt||'صحيات')+' · كروة مقطوعة']);
   else if(!r.z)out.push(['warn','منطقة غير مصنفة']);
+  else if(r.z===OPENZ)out.push(['mut','محافظة · كروة مفتوحة']);
   else if(r.p==null)out.push(['mut',r.z+' · '+(t.veh||'')+' بلا سعر ثابت']);
   else if((t.fare||0)>r.p)out.push(['bad','أعلى من سعر '+r.z+' ('+fmt(r.p)+') بـ '+fmt(t.fare-r.p)]);
   else out.push(['ok',r.z+' · ضمن السعر']);
@@ -371,7 +374,7 @@ function renderLog(){
 }
 
 function renderRates(){
-  $('#zones').innerHTML=Object.keys(ZA).map(z=>`<div class="zone"><h3>المناطق ال${esc(z)}</h3><div class="pr">${Object.entries(ZP[z]).map(([v,p])=>`<span>${esc(v)} ${esc(fmt(p))}</span>`).join('')}</div><p>${esc(ZA[z].concat(rates.filter(r=>r.zone===z).map(r=>r.area)).join('، '))}</p></div>`).join('');
+  $('#zones').innerHTML=Object.keys(ZA).map(z=>`<div class="zone"><h3>${z===OPENZ?'نقليات المحافظات':'المناطق ال'+esc(z)}</h3><div class="pr">${z===OPENZ?'<span>كروة مفتوحة</span>':Object.entries(ZP[z]).map(([v,p])=>`<span>${esc(v)} ${esc(fmt(p))}</span>`).join('')}</div><p>${esc(ZA[z].concat(rates.filter(r=>r.zone===z).map(r=>r.area)).join('، '))}</p></div>`).join('');
   const n={};for(const t of trips){const k=wk(t.area);n[k]=(n[k]||0)+1}
   const list=rates.slice().sort((a,b)=>na(a.area).localeCompare(na(b.area),'ar'));
   $('#rrows').innerHTML=list.length?list.map(r=>`<tr><td>${esc(r.area)}</td><td>${esc(r.zone)}</td><td>${isPendArea(r)?`<span class="tag warn">${isAdmin?'جديدة · تحتاج مراجعتك':'جديدة'}</span><div style="font-size:12px;color:var(--mut)">أضافها ${esc(r.byName||'')}</div>`:'<span class="tag ok">مؤكدة</span>'}</td><td class="n">${esc(n[wk(r.area)]||0)}</td><td style="white-space:nowrap">${canEdit&&isPendArea(r)?`<button class="mini pri" data-ra="${esc(r.id)}">تأكيد</button>`:''}${canEdit?`<button class="mini" data-re="${esc(r.id)}">تعديل</button><button class="mini" data-rd="${esc(r.id)}">حذف</button>`:''}</td></tr>`).join('')
@@ -461,7 +464,7 @@ function hints(){kindFields();const IN=isIn();const SD=showDrv();
   rows.forEach((r,i)=>{const f=r.f,l=LIGHT(r.veh);f.querySelector('.lg').textContent='السائق '+(i+1);f.querySelector('.rm').hidden=rows.length<2;
     const SAN=$('#ltype').value!==''&&!IN;for(const k of ['meter','labor','weight'])f.querySelector('.w-'+k).hidden=l||SAN;f.querySelector('.w-cart').hidden=r.veh!=='تكسي';
     const e=IN||SAN?{z:null,p:null}:expected({area:$('#area').value,veh:r.veh,wil:$('#wil').checked});const fh=f.querySelector('.d-fh');
-    if(e.p==null){fh.className='d-fh';fh.textContent=IN?'نقل داخلي · بلا سعر ثابت':SAN?$('#ltype').value+' · كروة مقطوعة':(e.z&&r.veh?'لا يوجد سعر ثابت لهذه الوسيلة':'')}
+    if(e.p==null){fh.className='d-fh';fh.textContent=IN?'نقل داخلي · بلا سعر ثابت':SAN?$('#ltype').value+' · كروة مقطوعة':e.z===OPENZ?'محافظة · كروة مفتوحة':(e.z&&r.veh?'لا يوجد سعر ثابت لهذه الوسيلة':'')}
     else if(r.fare!=null&&r.fare>e.p){fh.className='d-fh bad';fh.textContent='المعتمد '+fmt(e.p)+' · زيادة '+fmt(r.fare-e.p)}
     else{fh.className='d-fh ok';fh.textContent='المعتمد '+fmt(e.p)}
     {const fs2=f.querySelector('.d-far').nextElementSibling;fs2.className=(r.far||0)>MAXFAR?'bad':'';fs2.textContent=(r.far||0)>MAXFAR?'التعويض أكثر من الحد (10,000)':'الحد الأقصى 10,000'}
@@ -560,7 +563,7 @@ $('#rf').addEventListener('submit',async e=>{
     try{await db.collection('rates').doc(id).set({id,area,zone,status:'مقترحة',by:me,byName:myName,at:Date.now()});$('#rf').reset();msg('أُضيفت المنطقة «'+area+'» ('+zone+') ووصل تنبيه للمسؤول. تكدر تستخدمها هسه.')}catch(err){msg('تعذّر الإرسال: '+(err&&err.message||err),true)}
     return}
   const id=ex?ex.id:('r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5));
-  try{await db.collection('rates').doc(id).set({id,area,zone,status:'معتمدة'});$('#rf').reset();msg('أُضيفت المنطقة '+area+' ضمن المناطق ال'+zone)}catch(err){msg('تعذّر الحفظ: '+(err&&err.message||err),true)}
+  try{await db.collection('rates').doc(id).set({id,area,zone,status:'معتمدة'});$('#rf').reset();msg('أُضيفت المنطقة '+area+(zone===OPENZ?' ضمن المحافظات (كروة مفتوحة)':' ضمن المناطق ال'+zone))}catch(err){msg('تعذّر الحفظ: '+(err&&err.message||err),true)}
 });
 $('#df').addEventListener('submit',async e=>{e.preventDefault();if(!canEdit)return;const name=$('#dName').value.trim().replace(/\s+/g,' ');if(!name)return;
   if(allDrv().some(d=>wk(d)===wk(name))){msg('السائق موجود بالقائمة: '+name,true);return}
@@ -573,7 +576,7 @@ $('#rrows').addEventListener('click',async e=>{const b=e.target.closest('button[
   if(b.dataset.ra){const r=rates.find(x=>x.id===b.dataset.ra);try{await db.collection('rates').doc(b.dataset.ra).update({status:'معتمدة',approvedAt:Date.now()});msg('تأكدت المنطقة '+(r?r.area:''))}catch(err){msg('تعذّر: '+(err&&err.message||err),true)}return}
   if(b.dataset.re){const r=rates.find(x=>x.id===b.dataset.re);if(!r)return;const tr=b.closest('tr');
     tr.children[0].innerHTML=`<input class="re-a" value="${esc(r.area)}" style="width:100%;min-height:36px;border:1px solid var(--line);border-radius:6px;padding:0 8px">`;
-    tr.children[1].innerHTML='<select class="re-z" style="min-height:36px;border:1px solid var(--line);border-radius:6px">'+['قريبة','متوسطة','بعيدة'].map(z=>`<option${z===r.zone?' selected':''}>${z}</option>`).join('')+'</select>';
+    tr.children[1].innerHTML='<select class="re-z" style="min-height:36px;border:1px solid var(--line);border-radius:6px">'+['قريبة','متوسطة','بعيدة','محافظات'].map(z=>`<option${z===r.zone?' selected':''}>${z}</option>`).join('')+'</select>';
     tr.lastElementChild.innerHTML=`<button class="mini pri" data-rs="${esc(r.id)}">حفظ وتأكيد</button>`;tr.querySelector('.re-a').focus();return}
   if(b.dataset.rs){const r=rates.find(x=>x.id===b.dataset.rs);if(!r)return;const tr=b.closest('tr');const area=tr.querySelector('.re-a').value.trim().replace(/\s+/g,' '),zone=tr.querySelector('.re-z').value;if(!area)return;
     if(wk(area)!==wk(r.area)&&(KEYS[wk(area)]||rates.some(x=>x.id!==r.id&&wk(x.area)===wk(area)))){msg('الاسم «'+area+'» موجود بالجدول.',true);return}
