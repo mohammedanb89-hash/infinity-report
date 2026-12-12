@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>سلفة النقل – كربلاء</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="app-version" content="2026-12-12.1">
+<meta name="app-version" content="2026-12-12.2">
 <link rel="manifest" href="naql.webmanifest">
 <meta name="theme-color" content="#0b4f8a">
 <link rel="icon" href="naql-192.png">
@@ -42,7 +42,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <form id="lf" autocomplete="on">
     <h1>سلفة النقل · كربلاء</h1>
     <p>سجّل دخولك باسم المستخدم وكلمة المرور.</p>
-    <p style="font-size:12px">الإصدار 2026-12-12.1</p>
+    <p style="font-size:12px">الإصدار 2026-12-12.2</p>
     <label>اسم المستخدم<input id="lu" autocomplete="username" required></label>
     <label>كلمة المرور<input id="lp" type="password" autocomplete="current-password" required></label>
     <div id="lerr" role="alert"></div>
@@ -327,7 +327,7 @@ function issues(t,C){
   else if(r.p==null)out.push(['mut',r.z+' · '+(t.veh||'')+' بلا سعر ثابت']);
   else if((t.fare||0)>r.p)out.push(['bad','أعلى من سعر '+r.z+' ('+fmt(r.p)+') بـ '+fmt(t.fare-r.p)]);
   else out.push(['ok',r.z+' · ضمن السعر']);
-  if(!r.san&&r.z&&isPendArea(rateOf(t.area)))out.push(['warn','منطقة مقترحة بانتظار موافقتك']);
+  if(!r.san&&r.z&&isPendArea(rateOf(t.area)))out.push(['warn','منطقة جديدة تحتاج مراجعتك']);
   const light=LIGHT(t.veh);
   if(light&&(t.labor||0)>0)out.push(['bad','أجور تحميل على '+t.veh]);
   if(t.san&&!light&&(t.labor||0)>0)out.push(['bad','أجور تحميل على '+(t.lt||'صحيات')]);
@@ -374,9 +374,9 @@ function renderRates(){
   $('#zones').innerHTML=Object.keys(ZA).map(z=>`<div class="zone"><h3>المناطق ال${esc(z)}</h3><div class="pr">${Object.entries(ZP[z]).map(([v,p])=>`<span>${esc(v)} ${esc(fmt(p))}</span>`).join('')}</div><p>${esc(ZA[z].concat(rates.filter(r=>r.zone===z).map(r=>r.area)).join('، '))}</p></div>`).join('');
   const n={};for(const t of trips){const k=wk(t.area);n[k]=(n[k]||0)+1}
   const list=rates.slice().sort((a,b)=>na(a.area).localeCompare(na(b.area),'ar'));
-  $('#rrows').innerHTML=list.length?list.map(r=>`<tr><td>${esc(r.area)}</td><td>${esc(r.zone)}</td><td>${isPendArea(r)?`<span class="tag warn">بانتظار موافقة المسؤول</span><div style="font-size:12px;color:var(--mut)">اقترحها ${esc(r.byName||'')}</div>`:'<span class="tag ok">معتمدة</span>'}</td><td class="n">${esc(n[wk(r.area)]||0)}</td><td style="white-space:nowrap">${canEdit&&isPendArea(r)?`<button class="mini pri" data-ra="${esc(r.id)}">موافق</button>`:''}${canEdit?`<button class="mini" data-rd="${esc(r.id)}">${isPendArea(r)?'رفض':'حذف'}</button>`:''}</td></tr>`).join('')
+  $('#rrows').innerHTML=list.length?list.map(r=>`<tr><td>${esc(r.area)}</td><td>${esc(r.zone)}</td><td>${isPendArea(r)?`<span class="tag warn">${isAdmin?'جديدة · تحتاج مراجعتك':'جديدة'}</span><div style="font-size:12px;color:var(--mut)">أضافها ${esc(r.byName||'')}</div>`:'<span class="tag ok">مؤكدة</span>'}</td><td class="n">${esc(n[wk(r.area)]||0)}</td><td style="white-space:nowrap">${canEdit&&isPendArea(r)?`<button class="mini pri" data-ra="${esc(r.id)}">تأكيد</button>`:''}${canEdit?`<button class="mini" data-re="${esc(r.id)}">تعديل</button><button class="mini" data-rd="${esc(r.id)}">حذف</button>`:''}</td></tr>`).join('')
   :`<tr><td colspan="5" class="empty">لا توجد مناطق مضافة.</td></tr>`;
-  $('#rfBtn').textContent=isAdmin?'إضافة المنطقة':'اقتراح المنطقة';
+  $('#rfBtn').textContent='إضافة المنطقة';
   const un=[...new Set(trips.filter(t=>t.status!=='مهملة'&&t.area&&!zoneOf(t.area)).map(t=>t.area))];
   $('#unL').innerHTML=un.map(a=>`<option value="${esc(a)}">`).join('');
   $('#unc').textContent=un.length?'مناطق بالسجل بدون تصنيف: '+un.join('، '):'';
@@ -404,7 +404,7 @@ function renderAlerts(){const el=$('#alerts');if(!isAdmin){el.hidden=true;docume
     if(t.trip&&(C.c[t.trip]||0)>1&&!sT.has(t.trip)){sT.add(t.trip);items.push({p:0,q:t.trip,txt:'رحلة '+t.trip+' مكررة ×'+C.c[t.trip],sub:[t.cust,t.ownerName,'سلفة '+t.adv].filter(Boolean).join(' · ')})}
     for(const x of issues(t,C))if(x[0]==='bad'&&!/مكرر|بأكثر من إدخال/.test(x[1]))items.push({p:1,q:t.inv||t.trip||t.cust,txt:x[1],sub:[t.trip||(t.inv?'فاتورة '+t.inv:''),t.cust,t.drv,t.ownerName,'سلفة '+t.adv].filter(Boolean).join(' · ')});
   }
-  for(const r of rates.filter(isPendArea))items.push({p:0,go:'rates',txt:'منطقة مقترحة: '+r.area+' ('+r.zone+')',sub:'اقترحها '+(r.byName||'المدخل')+' · تحتاج موافقتك من جدول الأجور'});
+  for(const r of rates.filter(isPendArea))items.push({p:0,go:'rates',txt:(r.byName||'المدخل')+' أضاف منطقة: '+r.area+' ('+r.zone+')',sub:'راجعها من جدول الأجور: تأكيد أو تعديل'});
   items.sort((a,b)=>a.p-b.p);
   document.title=(items.length?'('+items.length+') ':'')+'سلفة النقل – كربلاء';
   if(items.length>lastAlerts&&lastAlerts>=0)alertsOpen=true;lastAlerts=items.length;
@@ -456,7 +456,7 @@ function hints(){kindFields();const IN=isIn();const SD=showDrv();
   const inv=$('#inv').value.trim();const ih=$('#invHint');const si=inv?[...new Set(trips.filter(t=>t.inv===inv&&t.status!=='مهملة'&&gid(t)!==editing).map(t=>t.trip||t.inv))]:[];
   ih.className=si.length?'bad':'';ih.textContent=si.length?'⚠ الفاتورة مسجّلة سابقاً بإدخال ثاني'+(si.filter(Boolean).length?' ('+si.filter(Boolean).join('، ')+')':''):'';
   const z=zoneOf($('#area').value);const zh=$('#zoneHint');
-  zh.className=$('#area').value&&!z?'bad':'';zh.textContent=$('#area').value?(z?'المنطقة: '+z+(isPendArea(rateOf($('#area').value))?' (مقترحة، بانتظار موافقة المسؤول)':''):'غير موجودة بالجدول. اختر من القائمة، أو اقترحها من تبويب «جدول الأجور».'):'';
+  zh.className=$('#area').value&&!z?'bad':'';zh.textContent=$('#area').value?(z?'المنطقة: '+z+(isPendArea(rateOf($('#area').value))?' (منطقة جديدة'+(isAdmin?'، تحتاج مراجعتك)':')'):''):'غير موجودة بالجدول. اختر من القائمة، أو ضيفها من تبويب «جدول الأجور».'):'';
   const rows=rowsData();let sum=0;const seen={};
   rows.forEach((r,i)=>{const f=r.f,l=LIGHT(r.veh);f.querySelector('.lg').textContent='السائق '+(i+1);f.querySelector('.rm').hidden=rows.length<2;
     const SAN=$('#ltype').value!==''&&!IN;for(const k of ['meter','labor','weight'])f.querySelector('.w-'+k).hidden=l||SAN;f.querySelector('.w-cart').hidden=r.veh!=='تكسي';
@@ -474,7 +474,7 @@ function hints(){kindFields();const IN=isIn();const SD=showDrv();
 }
 
 const box=$('#areaBox');let ai=-1;
-function allAreas(){return Object.entries(ZA).flatMap(([z,l])=>l.map(n=>({n,z}))).concat(rates.map(r=>({n:r.area,z:r.zone+(isPendArea(r)?' · مقترحة':'')})))}
+function allAreas(){return Object.entries(ZA).flatMap(([z,l])=>l.map(n=>({n,z}))).concat(rates.map(r=>({n:r.area,z:r.zone+(isPendArea(r)?' · جديدة':'')})))}
 function openAreas(){const q=wk($('#area').value);const L=allAreas().filter(x=>!q||wk(x.n).includes(q)).slice(0,80);ai=-1;
   box.innerHTML=L.length?L.map(x=>`<li role="option" data-n="${esc(x.n)}">${esc(x.n)}<small>${esc(x.z)}</small></li>`).join(''):'<li class="none">لا توجد منطقة بهذا الاسم</li>';box.hidden=false;$('#area').setAttribute('aria-expanded','true')}
 function closeAreas(){box.hidden=true;$('#area').setAttribute('aria-expanded','false')}
@@ -500,7 +500,7 @@ $('#tf').addEventListener('submit',async e=>{
   e.preventDefault();if(saving)return;if(!me){msg('سجّل الدخول أولاً.',true);return}
   if(!editing&&showDrv()&&!curAdv()){msg(isAdmin&&!viewOwner?'اختر المدخل من أعلى الصفحة أولاً.':'لا توجد سلفة مفتوحة. افتح سلفة من تبويب «السلف».',true);return}
   const IN=isIn();
-  if(!IN&&!zoneOf($('#area').value)){msg('اختر المنطقة من القائمة. إذا المنطقة جديدة، اقترحها من تبويب «جدول الأجور».',true);$('#area').focus();return}
+  if(!IN&&!zoneOf($('#area').value)){msg('اختر المنطقة من القائمة. إذا المنطقة جديدة، ضيفها من تبويب «جدول الأجور».',true);$('#area').focus();return}
   const SD=showDrv();const rows=SD?rowsData():[];const names=rows.map(r=>r.drv);
   if(rows.some(r=>(r.far||0)>MAXFAR)){msg('تعويض تنزيل المسافة البعيدة ما يتجاوز 10,000 لكل سائق.',true);return}
   if(new Set(names).size!==names.length){msg('نفس السائق مكرر بالفاتورة. اختر سائقاً مختلفاً لكل سطر.',true);return}
@@ -555,9 +555,9 @@ $('#rows').addEventListener('click',async e=>{
 $('#rf').addEventListener('submit',async e=>{
   e.preventDefault();if(!me)return;const area=$('#rArea').value.trim().replace(/\s+/g,' '),zone=$('#rZone').value;if(!area)return;
   const ex=rateOf(area);
-  if(!isAdmin){if(ex||KEYS[wk(area)]){msg('المنطقة «'+area+'» موجودة بالجدول'+(isPendArea(ex)?' وبانتظار موافقة المسؤول.':'.'),true);return}
+  if(!isAdmin){if(ex||KEYS[wk(area)]){msg('المنطقة «'+area+'» موجودة بالجدول.',true);return}
     const id='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-    try{await db.collection('rates').doc(id).set({id,area,zone,status:'مقترحة',by:me,byName:myName,at:Date.now()});$('#rf').reset();msg('انرسل اقتراح المنطقة «'+area+'» ('+zone+') للمسؤول. تكدر تستخدمها هسه، وتنحسب نهائياً بعد موافقته.')}catch(err){msg('تعذّر الإرسال: '+(err&&err.message||err),true)}
+    try{await db.collection('rates').doc(id).set({id,area,zone,status:'مقترحة',by:me,byName:myName,at:Date.now()});$('#rf').reset();msg('أُضيفت المنطقة «'+area+'» ('+zone+') ووصل تنبيه للمسؤول. تكدر تستخدمها هسه.')}catch(err){msg('تعذّر الإرسال: '+(err&&err.message||err),true)}
     return}
   const id=ex?ex.id:('r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5));
   try{await db.collection('rates').doc(id).set({id,area,zone,status:'معتمدة'});$('#rf').reset();msg('أُضيفت المنطقة '+area+' ضمن المناطق ال'+zone)}catch(err){msg('تعذّر الحفظ: '+(err&&err.message||err),true)}
@@ -569,8 +569,17 @@ $('#df').addEventListener('submit',async e=>{e.preventDefault();if(!canEdit)retu
 $('#drows').addEventListener('click',async e=>{const b=e.target.closest('button[data-dd]');if(!b||!canEdit)return;
   if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='تأكيد الحذف';return}
   try{await db.collection('drivers').doc(b.dataset.dd).delete()}catch(err){msg('تعذّر الحذف: '+(err&&err.message||err),true)}});
-$('#rrows').addEventListener('click',async e=>{const b=e.target.closest('button[data-rd],button[data-ra]');if(!b||!canEdit)return;
-  if(b.dataset.ra){const r=rates.find(x=>x.id===b.dataset.ra);try{await db.collection('rates').doc(b.dataset.ra).update({status:'معتمدة',approvedAt:Date.now()});msg('اعتُمدت المنطقة '+(r?r.area:''))}catch(err){msg('تعذّر: '+(err&&err.message||err),true)}return}
+$('#rrows').addEventListener('click',async e=>{const b=e.target.closest('button[data-rd],button[data-ra],button[data-re],button[data-rs]');if(!b||!canEdit)return;
+  if(b.dataset.ra){const r=rates.find(x=>x.id===b.dataset.ra);try{await db.collection('rates').doc(b.dataset.ra).update({status:'معتمدة',approvedAt:Date.now()});msg('تأكدت المنطقة '+(r?r.area:''))}catch(err){msg('تعذّر: '+(err&&err.message||err),true)}return}
+  if(b.dataset.re){const r=rates.find(x=>x.id===b.dataset.re);if(!r)return;const tr=b.closest('tr');
+    tr.children[0].innerHTML=`<input class="re-a" value="${esc(r.area)}" style="width:100%;min-height:36px;border:1px solid var(--line);border-radius:6px;padding:0 8px">`;
+    tr.children[1].innerHTML='<select class="re-z" style="min-height:36px;border:1px solid var(--line);border-radius:6px">'+['قريبة','متوسطة','بعيدة'].map(z=>`<option${z===r.zone?' selected':''}>${z}</option>`).join('')+'</select>';
+    tr.lastElementChild.innerHTML=`<button class="mini pri" data-rs="${esc(r.id)}">حفظ وتأكيد</button>`;tr.querySelector('.re-a').focus();return}
+  if(b.dataset.rs){const r=rates.find(x=>x.id===b.dataset.rs);if(!r)return;const tr=b.closest('tr');const area=tr.querySelector('.re-a').value.trim().replace(/\s+/g,' '),zone=tr.querySelector('.re-z').value;if(!area)return;
+    if(wk(area)!==wk(r.area)&&(KEYS[wk(area)]||rates.some(x=>x.id!==r.id&&wk(x.area)===wk(area)))){msg('الاسم «'+area+'» موجود بالجدول.',true);return}
+    try{await db.collection('rates').doc(r.id).update({area,zone,status:'معتمدة',approvedAt:Date.now()});
+      let n=0;if(wk(area)!==wk(r.area))for(const t of trips.filter(t=>wk(t.area)===wk(r.area))){await db.collection('trips').doc(t.id).update({area});n++}
+      msg('تعدّلت وتأكدت المنطقة: '+area+' ('+zone+')'+(n?' · وتحدّث اسمها على '+n+' رحلة':''))}catch(err){msg('تعذّر: '+(err&&err.message||err),true)}return}
   if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='تأكيد الحذف';return}
   try{await db.collection('rates').doc(b.dataset.rd).delete()}catch(err){msg('تعذّر الحذف: '+(err&&err.message||err),true)}});
 
