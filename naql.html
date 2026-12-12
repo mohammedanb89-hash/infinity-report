@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>سلفة النقل – كربلاء</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="app-version" content="2026-12-12.4">
+<meta name="app-version" content="2026-12-12.5">
 <link rel="manifest" href="naql.webmanifest">
 <meta name="theme-color" content="#0b4f8a">
 <link rel="icon" href="naql-192.png">
@@ -42,7 +42,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <form id="lf" autocomplete="on">
     <h1>سلفة النقل · كربلاء</h1>
     <p>سجّل دخولك باسم المستخدم وكلمة المرور.</p>
-    <p style="font-size:12px">الإصدار 2026-12-12.4</p>
+    <p style="font-size:12px">الإصدار 2026-12-12.5</p>
     <label>اسم المستخدم<input id="lu" autocomplete="username" required></label>
     <label>كلمة المرور<input id="lp" type="password" autocomplete="current-password" required></label>
     <div id="lerr" role="alert"></div>
@@ -147,6 +147,8 @@ fieldset.dr legend button{min-height:32px;padding:0 10px;font-size:13px;color:va
     <div class="f in" hidden><label for="item">المنقول</label><input id="item" placeholder="مثلاً: صحيات، نماذج، حديد"></div>
     <div class="f dl"><label for="cust">اسم الزبون</label><input id="cust" required></div>
     <div class="f dl"><label for="trip">رقم الرحلة</label><div class="trip"><span>DLV-01-</span><input id="trip" inputmode="numeric" required></div><small id="tripHint"></small></div>
+    <div class="f dl" id="w-nt"><label class="chk" style="display:flex;gap:8px;align-items:center;min-height:44px;margin-top:22px"><input type="checkbox" id="noTrip" style="width:20px;min-height:20px"> بدون رقم رحلة (جدولة تجهيز)</label></div>
+    <div class="f dl" id="w-prep" hidden><label for="prepDate">تاريخ جدولة التجهيز</label><input id="prepDate" type="date"><small>يتطابق من الموارد بهذا التاريخ</small></div>
     <div class="f dl"><label for="inv">رقم الفاتورة أو المردود</label><input id="inv" required><small id="invHint"></small></div>
     <div class="f dl"><label for="area">المنطقة</label><div class="combo"><input id="area" required role="combobox" aria-expanded="false" aria-controls="areaBox" placeholder="ابحث واختر المنطقة"><ul id="areaBox" role="listbox" hidden></ul></div><small id="zoneHint"></small></div>
     <div class="f dl"><label class="chk" style="display:flex;gap:8px;align-items:center;min-height:44px;margin-top:22px"><input type="checkbox" id="wil" style="width:20px;min-height:20px"> داخل الولاية (+5,000)</label></div>
@@ -311,7 +313,7 @@ function renderAdv(){
 const gid=t=>t.grp||t.id;
 const MAXFAR=10000;
 const LIGHT=v=>v==='ستوتة'||v==='تكسي';
-function counts(){const g={},gi={};for(const t of trips){if(t.status==='مهملة'||t.kind==='داخلي')continue;if(t.trip)(g[t.trip]=g[t.trip]||new Set()).add(gid(t));if(t.inv)(gi[t.inv]=gi[t.inv]||new Set()).add(gid(t))}const c={},ci={};for(const k in g)c[k]=g[k].size;for(const k in gi)ci[k]=gi[k].size;return {c,ci}}
+function counts(){const g={},gi={};for(const t of trips){if(t.status==='مهملة'||t.kind==='داخلي')continue;if(t.trip)(g[t.trip]=g[t.trip]||new Set()).add(gid(t));if(t.inv&&!t.noTrip)(gi[t.inv]=gi[t.inv]||new Set()).add(gid(t))}const c={},ci={};for(const k in g)c[k]=g[k].size;for(const k in gi)ci[k]=gi[k].size;return {c,ci}}
 const isPendArea=r=>r&&r.status==='مقترحة';
 const rateOf=area=>area?rates.find(r=>wk(r.area)===wk(area)):null;
 function zoneOf(area){if(!area)return null;const k=wk(area);const c=rates.find(r=>wk(r.area)===k);return c?c.zone:(KEYS[k]||null)}
@@ -324,7 +326,8 @@ function issues(t,C){
   const out=[];
   if((C.c[t.trip]||0)>1)out.push(['bad','رحلة مكررة ×'+C.c[t.trip]]);
   if(t.inv&&(C.ci[t.inv]||0)>1)out.push(['bad','الفاتورة مسجّلة بأكثر من إدخال ×'+C.ci[t.inv]]);
-  if(!(t.san&&!t.trip)&&!/^DLV-01-\d+$/.test(t.trip||''))out.push(['bad','الرقم لا يبدأ بـ DLV-01']);
+  if(t.noTrip)out.push(['warn','جدولة تجهيز '+(t.prepDate||'')+' · بدون رقم رحلة']);
+  if(!(t.san&&!t.trip)&&!t.noTrip&&!/^DLV-01-\d+$/.test(t.trip||''))out.push(['bad','الرقم لا يبدأ بـ DLV-01']);
   if(!t.inv)out.push(['warn','بلا فاتورة']);
   const r=t.san?{san:1}:expected(t);
   if(r.san)out.push(['mut',(t.lt||'صحيات')+' · كروة مقطوعة']);
@@ -412,6 +415,7 @@ function renderAlerts(){const el=$('#alerts');if(!isAdmin){el.hidden=true;docume
     if(t.approved)continue;
     if(t.inv&&(C.ci[t.inv]||0)>1&&!sI.has(t.inv)){sI.add(t.inv);items.push({p:0,q:t.inv,txt:'فاتورة '+t.inv+' مسجّلة '+C.ci[t.inv]+' مرات',sub:[t.cust,t.ownerName,'سلفة '+t.adv].filter(Boolean).join(' · ')})}
     if(t.trip&&(C.c[t.trip]||0)>1&&!sT.has(t.trip)){sT.add(t.trip);items.push({p:0,q:t.trip,txt:'رحلة '+t.trip+' مكررة ×'+C.c[t.trip],sub:[t.cust,t.ownerName,'سلفة '+t.adv].filter(Boolean).join(' · ')})}
+    if(t.noTrip&&!sI.has('nt'+gid(t))){sI.add('nt'+gid(t));items.push({p:1,q:t.inv,txt:'فاتورة '+t.inv+' · تسليم بجدولة تجهيز بتاريخ '+(t.prepDate||'—'),sub:[t.cust,t.ownerName,'سلفة '+t.adv,'بدون رقم رحلة'].filter(Boolean).join(' · ')})}
     for(const x of issues(t,C))if(x[0]==='bad'&&!/مكرر|بأكثر من إدخال/.test(x[1]))items.push({p:1,q:t.inv||t.trip||t.cust,txt:x[1],sub:[t.trip||(t.inv?'فاتورة '+t.inv:''),t.cust,t.drv,t.ownerName,'سلفة '+t.adv].filter(Boolean).join(' · ')});
   }
   for(const r of rates.filter(isPendArea))items.push({p:0,go:'rates',txt:(r.byName||'المدخل')+' أضاف منطقة: '+r.area+' ('+r.zone+')',sub:'راجعها من جدول الأجور: تأكيد أو تعديل'});
@@ -433,11 +437,13 @@ function renderAll(){renderUsers();renderAdv();kpis();renderAlerts();renderPendi
 /* ---------- entry form ---------- */
 const isIn=()=>document.querySelector('input[name=kind]:checked').value==='داخلي';
 const showDrv=()=>isIn()||stage2;
+const noTripOn=()=>$('#noTrip').checked&&!isIn()&&$('#ltype').value==='';
 const isPend=t=>t.stage==='تسليم';
 const lockE=t=>!!(t.audit||t.approved);
 function kindFields(){const i=isIn();document.querySelectorAll('#tf .dl').forEach(e=>e.hidden=i);document.querySelectorAll('#tf .in').forEach(e=>e.hidden=!i);
   for(const id of ['cust','trip','inv','area'])$('#'+id).required=!i;$('#item').required=i;
-  {const lu=$('#ltype').value!==''&&!i;$('#trip').required=!i&&!lu;$('#trip').closest('.f').hidden=i||lu}}
+  {const lu=$('#ltype').value!==''&&!i;const nt=$('#noTrip').checked&&!i&&!lu;$('#trip').required=!i&&!lu&&!nt;$('#trip').closest('.f').hidden=i||lu||nt;
+   $('#w-nt').hidden=i||lu;$('#w-prep').hidden=!nt;$('#prepDate').required=nt}}
 function addDriver(v){const box=$('#drvs');if(box.children.length>=3)return;v=v||{};const f=document.createElement('fieldset');f.className='dr';if(v.id)f.dataset.id=v.id;
   f.innerHTML=`<legend><span class="lg"></span><button type="button" class="rm">حذف</button></legend>
 <div class="f"><label>السائق</label><select class="d-drv" required>${dopt()}</select><small class="d-dh"></small></div>
@@ -458,13 +464,13 @@ function rowsData(){return [...$('#drvs').children].map(f=>{const g=c=>f.querySe
 function hints(){kindFields();const IN=isIn();const SD=showDrv();
   $('#drvWrap').hidden=!SD;$('#totTxt').hidden=!SD;document.querySelectorAll('fieldset.dr').forEach(f=>f.disabled=!SD);
   $('#stageInfo').innerHTML=IN?'نقل داخلي: السائق والأجور تنكتب هسه.':SD?'<span style="color:var(--pr)">المرحلة الثانية · الحساب:</span> اكتب السواق ووسيلة النقل والأجور.':'<span style="color:var(--amb)">المرحلة الأولى · تسليم الفاتورة:</span> ثبّت بيانات الفاتورة بس. السواق والأجور تنضاف بمرحلة الحساب من قائمة «بانتظار الحساب».';
-  const code=IN||$('#ltype').value!==''?'':tripCode($('#trip').value);const h=$('#tripHint');
+  const code=IN||$('#ltype').value!==''||noTripOn()?'':tripCode($('#trip').value);const h=$('#tripHint');
   const sameG=code&&$('#trip').value?[...new Map(trips.filter(t=>t.trip===code&&t.status!=='مهملة'&&gid(t)!==editing).map(t=>[gid(t),t])).values()]:[];
   if(sameG.length){h.className='bad';h.textContent='⚠ الرقم مسجّل سابقاً: '+sameG.map(t=>t.date+' · '+(t.cust||'')).join(' / ')}
   else if($('#trip').value&&!/^DLV-01-\d+$/.test(code)){h.className='bad';h.textContent='الرقم يجب أن يكون DLV-01 متبوعاً بأرقام'}
   else{h.className=$('#trip').value?'ok':'';h.textContent=$('#trip').value&&code?code+' غير مكرر':''}
   const inv=$('#inv').value.trim();const ih=$('#invHint');const si=inv?[...new Set(trips.filter(t=>t.inv===inv&&t.status!=='مهملة'&&gid(t)!==editing).map(t=>t.trip||t.inv))]:[];
-  ih.className=si.length?'bad':'';ih.textContent=si.length?'⚠ الفاتورة مسجّلة سابقاً بإدخال ثاني'+(si.filter(Boolean).length?' ('+si.filter(Boolean).join('، ')+')':''):'';
+  ih.className=si.length&&!noTripOn()?'bad':'';ih.textContent=si.length&&noTripOn()?'تسليم ثاني لفاتورة مسجّلة سابقاً · ينراجع مع جدولة التجهيز':si.length?'⚠ الفاتورة مسجّلة سابقاً بإدخال ثاني'+(si.filter(Boolean).length?' ('+si.filter(Boolean).join('، ')+')':''):'';
   const z=zoneOf($('#area').value);const zh=$('#zoneHint');
   zh.className=$('#area').value&&!z?'bad':'';zh.textContent=$('#area').value?(z?'المنطقة: '+z+(isPendArea(rateOf($('#area').value))?' (منطقة جديدة'+(isAdmin?'، تحتاج مراجعتك)':')'):''):'غير موجودة بالجدول. اختر من القائمة، أو ضيفها من تبويب «جدول الأجور».'):'';
   const rows=rowsData();let sum=0;const seen={};
@@ -479,7 +485,7 @@ function hints(){kindFields();const IN=isIn();const SD=showDrv();
     const rt=(r.fare||0)+(r.labor||0)+(r.far||0);sum+=rt;f.querySelector('.d-rt').textContent=fmt(rt)});
   $('#addDrv').disabled=rows.length>=3;$('#tot').textContent=fmt(sum);
   {const c=curAdv();$('#save').disabled=saving||(!editing&&SD&&(!c||c.amount-spentOf(c.no)<=0))||(isAdmin&&!editing&&!viewOwner)}
-  const si2=$('#inv').value.trim()&&!IN?trips.some(t=>t.inv===$('#inv').value.trim()&&t.status!=='مهملة'&&gid(t)!==editing):false;
+  const si2=$('#inv').value.trim()&&!IN&&!noTripOn()?trips.some(t=>t.inv===$('#inv').value.trim()&&t.status!=='مهملة'&&gid(t)!==editing):false;
   $('#save').textContent=saving?'جارٍ الحفظ…':(sameG.length||si2)&&dupOk?'احفظ رغم التكرار':(!SD?(editing?'حفظ تعديل التسليم':'تثبيت تسليم الفاتورة'):stage2&&!IN?'حفظ الحساب':(editing?'حفظ التعديل':'حفظ الرحلة'));
 }
 
@@ -498,7 +504,7 @@ $('#area').addEventListener('keydown',e=>{const it=[...box.querySelectorAll('li[
   else if(e.key==='Escape')closeAreas()});
 function resetForm(){$('#tf').reset();$('#date').value=today();editing=null;stage2=false;dupOk=false;$('#drvs').innerHTML='';addDriver();$('#formTitle').textContent='رحلة جديدة';$('#cancelEdit').hidden=true;hints()}
 $('#date').value=today();
-['trip','inv','area','wil','ltype'].forEach(i=>$('#'+i).addEventListener('input',()=>{dupOk=false;hints()}));
+['trip','inv','area','wil','ltype','noTrip','prepDate'].forEach(i=>$('#'+i).addEventListener('input',()=>{dupOk=false;hints()}));
 document.querySelectorAll('input[name=kind]').forEach(r=>r.addEventListener('change',()=>{dupOk=false;hints()}));
 $('#drvs').addEventListener('input',()=>{dupOk=false;hints()});
 $('#drvs').addEventListener('click',e=>{const b=e.target.closest('.rm');if(b&&$('#drvs').children.length>1){b.closest('fieldset').remove();hints()}});
@@ -514,9 +520,9 @@ $('#tf').addEventListener('submit',async e=>{
   const SD=showDrv();const rows=SD?rowsData():[];const names=rows.map(r=>r.drv);
   if(rows.some(r=>(r.far||0)>MAXFAR)){msg('تعويض تنزيل المسافة البعيدة ما يتجاوز 10,000 لكل سائق.',true);return}
   if(new Set(names).size!==names.length){msg('نفس السائق مكرر بالفاتورة. اختر سائقاً مختلفاً لكل سطر.',true);return}
-  const code=IN||$('#ltype').value!==''?'':tripCode($('#trip').value);
+  const code=IN||$('#ltype').value!==''||noTripOn()?'':tripCode($('#trip').value);
   const dup=!IN&&!!code&&trips.some(t=>t.trip===code&&t.status!=='مهملة'&&t.kind!=='داخلي'&&gid(t)!==editing);
-  const invT=IN?'':$('#inv').value.trim();const dupInv=!!invT&&trips.some(t=>t.inv===invT&&t.status!=='مهملة'&&gid(t)!==editing);
+  const invT=IN?'':$('#inv').value.trim();const dupInv=!!invT&&!noTripOn()&&trips.some(t=>t.inv===invT&&t.status!=='مهملة'&&gid(t)!==editing);
   if((dup||dupInv)&&!dupOk){dupOk=true;hints();$('#save').textContent='احفظ رغم التكرار';msg((dup?'رقم الرحلة':'رقم الفاتورة')+' مسجّل سابقاً بإدخال ثاني (شوفه بالسجل). إذا متأكد إنه إدخال جديد اضغط «احفظ رغم التكرار».',true);return}
   const nid=()=>'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
   const grp=editing||nid();const olds=trips.filter(t=>gid(t)===grp);const first=olds[0];
@@ -528,7 +534,7 @@ $('#tf').addEventListener('submit',async e=>{
     if(!pick){msg('لا توجد سلفة مفتوحة لصاحب الفاتورة. افتح سلفة أولاً.',true);return}advNo=String(pick.no)}
   const inv=IN?'':$('#inv').value.trim();const keep=new Set();
   const docs=(SD?rows:[{id:first?first.id:null,f:{dataset:{}}}]).map((r,i,arr)=>{const id=r.id||nid();r.f.dataset.id=id;keep.add(id);const old=trips.find(t=>t.id===id);
-    return {id,grp,n:i+1,cnt:arr.length,owner,ownerName,adv:advNo,stage:SD?'محسوبة':'تسليم',approved:old?!!old.approved:false,kind:IN?'داخلي':'توصيل',dir:IN?$('#dir').value:null,item:IN?$('#item').value.trim():null,date:$('#date').value,cust:IN?'':$('#cust').value.trim(),trip:code,inv,area:IN?'':$('#area').value.trim(),wil:IN?false:$('#wil').checked,san:IN?false:$('#ltype').value!=='',lt:IN?'':$('#ltype').value,due:IN?null:num($('#due').value),note:$('#note').value.trim(),
+    return {id,grp,n:i+1,cnt:arr.length,owner,ownerName,adv:advNo,stage:SD?'محسوبة':'تسليم',approved:old?!!old.approved:false,kind:IN?'داخلي':'توصيل',dir:IN?$('#dir').value:null,item:IN?$('#item').value.trim():null,date:$('#date').value,cust:IN?'':$('#cust').value.trim(),trip:code,inv,area:IN?'':$('#area').value.trim(),wil:IN?false:$('#wil').checked,san:IN?false:$('#ltype').value!=='',lt:IN?'':$('#ltype').value,noTrip:noTripOn(),prepDate:noTripOn()?$('#prepDate').value:null,due:IN?null:num($('#due').value),note:$('#note').value.trim(),
       drv:r.drv||null,veh:r.veh||null,meter:r.meter??null,fare:r.fare??null,labor:r.labor??null,weight:r.weight??null,cart:r.cart??null,far:r.far??null,total:(r.fare||0)+(r.labor||0)+(r.far||0),
       status:old?old.status:'فعالة',by:old?old.by:me,at:old?old.at:Date.now(),editedAt:old?Date.now():null,audit:old&&old.meter===r.meter&&old.inv===inv?(old.audit||null):null}});
   const ao=advs.find(a=>String(a.no)===String(docs[0].adv));
@@ -545,7 +551,7 @@ $('#tf').addEventListener('submit',async e=>{
 function openTrip(tid,calc){const t0=trips.find(x=>x.id===tid);if(!t0)return;editing=gid(t0);dupOk=false;
   const grp=trips.filter(x=>gid(x)===editing).sort((a,b)=>(a.n||1)-(b.n||1));const t=grp[0];
   document.querySelector(`input[name=kind][value="${t.kind==='داخلي'?'داخلي':'توصيل'}"]`).checked=true;
-  for(const k of ['date','cust','inv','area','note','item'])$('#'+k).value=t[k]??'';if(t.dir)$('#dir').value=t.dir;$('#wil').checked=!!t.wil;$('#ltype').value=t.lt||(t.san?'صحيات':'');$('#due').value=t.due??'';
+  for(const k of ['date','cust','inv','area','note','item'])$('#'+k).value=t[k]??'';if(t.dir)$('#dir').value=t.dir;$('#wil').checked=!!t.wil;$('#ltype').value=t.lt||(t.san?'صحيات':'');$('#due').value=t.due??'';$('#noTrip').checked=!!t.noTrip;$('#prepDate').value=t.prepDate||'';
   $('#trip').value=String(t.trip||'').replace(/^DLV-01-/,'');
   stage2=calc||!isPend(t);
   $('#drvs').innerHTML='';if(isPend(t)){addDriver({id:t.id})}else grp.forEach(x=>addDriver(x));
