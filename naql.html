@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>سلفة النقل – كربلاء</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="app-version" content="2026-12-12.3">
+<meta name="app-version" content="2026-12-12.4">
 <link rel="manifest" href="naql.webmanifest">
 <meta name="theme-color" content="#0b4f8a">
 <link rel="icon" href="naql-192.png">
@@ -42,7 +42,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <form id="lf" autocomplete="on">
     <h1>سلفة النقل · كربلاء</h1>
     <p>سجّل دخولك باسم المستخدم وكلمة المرور.</p>
-    <p style="font-size:12px">الإصدار 2026-12-12.3</p>
+    <p style="font-size:12px">الإصدار 2026-12-12.4</p>
     <label>اسم المستخدم<input id="lu" autocomplete="username" required></label>
     <label>كلمة المرور<input id="lp" type="password" autocomplete="current-password" required></label>
     <div id="lerr" role="alert"></div>
@@ -173,8 +173,11 @@ tr.void td:last-child,tr.void td:nth-last-child(2){text-decoration:none}
 .tag.bad{color:var(--red);border-color:var(--red)}.tag.warn{color:var(--amb);border-color:var(--amb)}.tag.ok{color:var(--ok);border-color:var(--ok)}.tag.mut{color:var(--mut);border-color:var(--line)}
 td .mini{min-height:36px;padding:0 10px;font-size:14px;margin:2px}
 .empty{padding:40px 10px;text-align:center;color:var(--mut)}
-.logbox{max-height:calc(100vh - 120px);overflow:auto;border:1px solid var(--line);border-radius:8px}
-.logbox thead th{position:sticky;top:0;background:var(--bg);z-index:2}
+.logbox{border:1px solid var(--line);border-radius:8px;overflow-x:auto}
+.logt{table-layout:fixed;width:100%}
+.logt th:nth-child(1){width:11%}.logt th:nth-child(2){width:12%}.logt th:nth-child(3){width:17%}.logt th:nth-child(4){width:14%}.logt th:nth-child(5){width:14%}.logt th:nth-child(6){width:20%}.logt th:nth-child(7){width:12%}
+.logt td{overflow-wrap:anywhere}.logt .sm{font-size:12.5px;color:var(--mut);line-height:1.45}.logt .nw{white-space:nowrap}
+.logt .ab{display:flex;flex-direction:column;gap:4px}.logt .ab .mini{margin:0;width:100%;padding:0 6px}.logt .ab .tag{white-space:normal;margin:0}
 .logbox::-webkit-scrollbar{height:14px;width:12px}.logbox::-webkit-scrollbar-thumb{background:#9aa3b2;border-radius:7px}.logbox::-webkit-scrollbar-track{background:var(--pan)}
 @media(max-width:700px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}td.n{text-align:start}}
 </style>
@@ -185,7 +188,7 @@ td .mini{min-height:36px;padding:0 10px;font-size:14px;margin:2px}
     <label><input type="checkbox" id="allAdv"> كل السلف</label>
     <label for="advF">رقم السلفة</label><select id="advF" style="min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg)"><option value="">الحالية</option></select>
   </div>
-  <div class="scroll logbox"><table class="stack"><thead><tr><th>السلفة</th><th>المدخل</th><th>التاريخ</th><th>رقم الرحلة</th><th>الفاتورة</th><th>الزبون</th><th>المنطقة</th><th>الوسيلة</th><th>السائق</th><th>المترية</th><th>النقل</th><th>التحميل / التعويض</th><th>الوزن</th><th>الحساب</th><th>التدقيق</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+  <div class="scroll logbox"><table class="stack logt"><thead><tr><th>التاريخ / السلفة</th><th>الرحلة / الفاتورة</th><th>الزبون / المنطقة</th><th>السائق / الوسيلة</th><th>الحساب</th><th>التدقيق</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
   <p class="adm" style="font-size:13px;color:var(--mut)">مطابقة الرحلات مع الموارد (المترية والوزن والسائق والفاتورة) يسجّلها Claude وتظهر هنا كأختام تدقيق.</p>
 </section>
 
@@ -365,12 +368,16 @@ function renderLog(){
   let list=st.filter(t=>all||!fa||String(t.adv)===fa);
   list=list.map(t=>({t,is:issues(t,C)})).filter(x=>(!only||isBad(x.is))&&(!q||na([x.t.cust,x.t.trip,x.t.inv,x.t.drv,x.t.area,x.t.item,x.t.dir,x.t.kind,x.t.ownerName].join(' ')).includes(q)));
   list.sort((a,b)=>(b.t.date||'').localeCompare(a.t.date||'')||(b.t.at||0)-(a.t.at||0));
-  $('#rows').innerHTML=list.length?list.map(({t,is})=>`<tr class="${t.status==='مهملة'?'void':''}">
-<td class="n">${esc(t.adv)}</td><td>${esc(t.ownerName||nameOf(t.owner))}</td><td class="n">${esc(t.date)}</td><td class="n">${t.kind==='داخلي'?'<span class="tag mut">نقل داخلي</span>':esc(t.trip)}</td><td class="n">${esc(t.inv)}</td><td>${esc(t.kind==='داخلي'?t.item:t.cust)}${t.due?`<div style="font-size:12px;color:var(--amb);white-space:nowrap">باقي على الزبون ${esc(fmt(t.due))}</div>`:''}</td><td>${esc(t.kind==='داخلي'?t.dir:t.area)}</td><td>${esc(t.veh)}</td><td>${esc(t.drv)}${t.cnt>1?`<div style="font-size:12px;color:var(--mut)">سائق ${esc(t.n)} من ${esc(t.cnt)}</div>`:''}</td>
-<td class="n">${esc(fmt(t.meter))}</td><td class="n">${esc(fmt(t.fare))}</td><td class="n">${esc(fmt(t.labor))}${t.far?`<div style="font-size:12px;color:var(--amb);direction:rtl">+ تعويض مسافة ${esc(fmt(t.far))}</div>`:''}</td><td class="n">${esc(fmt(t.weight))}</td><td class="n"><b>${esc(fmt(t.total))}</b></td>
-<td>${is.map(x=>`<span class="tag ${x[0]}">${esc(x[1])}</span>`).join('')}${t.note?`<div style="font-size:12.5px;color:var(--mut)">${esc(t.note)}</div>`:''}</td>
-<td style="white-space:nowrap">${isPend(t)&&t.status!=='مهملة'&&(canEdit||!lockE(t))?`<button class="mini pri" data-calc="${esc(t.id)}">الحساب</button>`:''}${isAdmin&&!isPend(t)&&t.status!=='مهملة'?(t.approved?`<button class="mini" data-unok="${esc(t.id)}" title="إلغاء الموافقة">✓ مقبولة</button>`:`<button class="mini pri" data-ok="${esc(t.id)}">موافق</button>`):''}${canEdit||!lockE(t)?`<button class="mini" data-ed="${esc(t.id)}">تعديل</button><button class="mini" data-vo="${esc(t.id)}">${t.status==='مهملة'?'تفعيل':'إهمال'}</button>`:`<span class="tag mut">${t.approved?'مقبولة':'مدقّقة'} · مقفلة</span>`}</td></tr>`).join('')
-  :`<tr><td colspan="16" class="empty">${st.length?'لا توجد رحلات تطابق العرض الحالي':'لم تُسجَّل رحلات بعد. ابدأ من تبويب «إدخال رحلة».'}</td></tr>`;
+  $('#rows').innerHTML=list.length?list.map(({t,is})=>{const sm=(x)=>x?`<div class="sm">${x}</div>`:'';const money=[t.fare!=null?'نقل '+fmt(t.fare):'',t.labor?'تحميل '+fmt(t.labor):'',t.far?'تعويض '+fmt(t.far):''].filter(Boolean).join(' · ');const qty=[t.meter!=null?fmt(t.meter)+' م²':'',t.weight!=null?fmt(t.weight)+' كغم':'',t.cart!=null?fmt(t.cart)+' كرتون':''].filter(Boolean).join(' · ');
+  return `<tr class="${t.status==='مهملة'?'void':''}">
+<td><b class="nw">${esc(t.date)}</b>${sm('سلفة '+esc(t.adv||'—'))}${isAdmin?sm(esc(t.ownerName||nameOf(t.owner))):''}</td>
+<td>${t.kind==='داخلي'?'<span class="tag mut">نقل داخلي</span>':`<b class="nw" dir="ltr">${esc(t.trip||'—')}</b>`}${t.inv?sm('فاتورة '+esc(t.inv)):''}</td>
+<td><b>${esc(t.kind==='داخلي'?t.item:t.cust)}</b>${sm(esc(t.kind==='داخلي'?t.dir:t.area))}${t.due?`<div class="sm" style="color:var(--amb)">باقي على الزبون ${esc(fmt(t.due))}</div>`:''}</td>
+<td>${t.drv?`<b>${esc(t.drv)}</b>`:'<span class="sm">—</span>'}${sm(esc(t.veh||''))}${t.cnt>1?sm('سائق '+esc(t.n)+' من '+esc(t.cnt)):''}</td>
+<td><b class="nw">${esc(fmt(t.total))}</b>${sm(esc(money))}${sm(esc(qty))}</td>
+<td>${is.map(x=>`<span class="tag ${x[0]}">${esc(x[1])}</span>`).join('')}${t.note?`<div class="sm">${esc(t.note)}</div>`:''}</td>
+<td class="acts2"><div class="ab">${isPend(t)&&t.status!=='مهملة'&&(canEdit||!lockE(t))?`<button class="mini pri" data-calc="${esc(t.id)}">الحساب</button>`:''}${isAdmin&&!isPend(t)&&t.status!=='مهملة'?(t.approved?`<button class="mini" data-unok="${esc(t.id)}" title="إلغاء الموافقة">✓ مقبولة</button>`:`<button class="mini pri" data-ok="${esc(t.id)}">موافق</button>`):''}${canEdit||!lockE(t)?`<button class="mini" data-ed="${esc(t.id)}">تعديل</button><button class="mini" data-vo="${esc(t.id)}">${t.status==='مهملة'?'تفعيل':'إهمال'}</button>`:`<span class="tag mut">${t.approved?'مقبولة':'مدقّقة'} · مقفلة</span>`}</div></td></tr>`}).join('')
+  :`<tr><td colspan="7" class="empty">${st.length?'لا توجد رحلات تطابق العرض الحالي':'لم تُسجَّل رحلات بعد. ابدأ من تبويب «إدخال رحلة».'}</td></tr>`;
 }
 
 function renderRates(){
